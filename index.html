@@ -1,0 +1,474 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>INSTALASI K3PLB | BALAI LABKESMAS MAKASSAR</title>
+
+  <meta name="description" content="Website Instalasi Keselamatan dan Kesehatan Kerja, Pengelolaan Limbah dan Biorepositori BALAI LABKESMAS MAKASSAR.">
+
+  <style>
+    :root {
+      --blue: #123c68;
+      --blue2: #1d6092;
+      --green: #15966b;
+      --light: #f2f7fb;
+      --white: #ffffff;
+      --text: #203449;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      color: var(--text);
+      background: var(--light);
+      line-height: 1.6;
+    }
+
+    header {
+      background: var(--white);
+      padding: 18px 6%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+      box-shadow: 0 2px 12px #00000010;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo {
+      width: 55px;
+      height: 55px;
+      background: var(--blue);
+      color: white;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      font-size: 20px;
+      font-weight: bold;
+    }
+
+    .brand h1 {
+      font-size: 16px;
+      color: var(--blue);
+    }
+
+    .brand p {
+      font-size: 12px;
+      color: #64748b;
+    }
+
+    nav {
+      display: flex;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+
+    nav a {
+      text-decoration: none;
+      color: var(--blue);
+      font-size: 14px;
+      font-weight: bold;
+    }
+
+    nav a:hover {
+      color: var(--green);
+    }
+
+    .hero {
+      padding: 75px 6%;
+      background: linear-gradient(135deg, var(--blue), var(--blue2));
+      color: white;
+    }
+
+    .hero-content {
+      max-width: 1050px;
+      margin: auto;
+    }
+
+    .hero .label {
+      color: #a9f5d5;
+      font-weight: bold;
+      letter-spacing: 2px;
+      font-size: 13px;
+    }
+
+    .hero h2 {
+      font-size: clamp(28px, 5vw, 48px);
+      line-height: 1.2;
+      margin: 20px 0;
+      max-width: 850px;
+    }
+
+    .hero p {
+      max-width: 750px;
+      color: #e1edf7;
+      font-size: 17px;
+    }
+
+    .hero-buttons {
+      display: flex;
+      gap: 12px;
+      margin-top: 30px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-block;
+      padding: 13px 22px;
+      border-radius: 8px;
+      text-decoration: none;
+      font-weight: bold;
+    }
+
+    .btn-green {
+      background: var(--green);
+      color: white;
+    }
+
+    .btn-white {
+      background: white;
+      color: var(--blue);
+    }
+
+    section {
+      padding: 60px 6%;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: auto;
+    }
+
+    .section-title {
+      text-align: center;
+      margin-bottom: 35px;
+    }
+
+    .section-title h2 {
+      color: var(--blue);
+      font-size: 30px;
+      margin-bottom: 10px;
+    }
+
+    .section-title p {
+      color: #64748b;
+    }
+
+    .about {
+      background: white;
+    }
+
+    .about-text {
+      max-width: 850px;
+      margin: auto;
+      text-align: center;
+      font-size: 17px;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 20px;
+    }
+
+    .card {
+      background: white;
+      padding: 25px;
+      border-radius: 14px;
+      box-shadow: 0 5px 20px #123c6810;
+      border-top: 4px solid var(--green);
+    }
+
+    .card .icon {
+      font-size: 32px;
+      margin-bottom: 12px;
+    }
+
+    .card h3 {
+      color: var(--blue);
+      margin-bottom: 10px;
+    }
+
+    .card p {
+      color: #64748b;
+      font-size: 14px;
+    }
+
+    .status {
+      display: inline-block;
+      margin-top: 15px;
+      background: #e7f6ef;
+      color: #14784f;
+      padding: 5px 10px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: bold;
+    }
+
+    .contact {
+      background: white;
+      text-align: center;
+    }
+
+    .contact p {
+      margin: 10px 0;
+    }
+
+    footer {
+      background: #102d4b;
+      color: #dce8f3;
+      text-align: center;
+      padding: 25px 6%;
+      font-size: 13px;
+    }
+
+    @media (max-width: 700px) {
+      header {
+        justify-content: center;
+      }
+
+      nav {
+        justify-content: center;
+      }
+
+      .hero {
+        padding: 55px 6%;
+      }
+
+      section {
+        padding: 45px 6%;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <header>
+    <div class="brand">
+      <div class="logo">K3</div>
+      <div>
+        <h1>INSTALASI K3PLB</h1>
+        <p>BALAI LABKESMAS MAKASSAR</p>
+      </div>
+    </div>
+
+    <nav>
+      <a href="#beranda">Beranda</a>
+      <a href="#profil">Profil</a>
+      <a href="#layanan">Layanan</a>
+      <a href="#aplikasi">Aplikasi</a>
+      <a href="#laporan">Laporan</a>
+      <a href="#kontak">Kontak</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero" id="beranda">
+      <div class="hero-content">
+        <div class="label">BALAI LABKESMAS MAKASSAR</div>
+
+        <h2>Keselamatan Kerja, Pengelolaan Limbah dan Biorepositori</h2>
+
+        <p>
+          Pusat informasi kegiatan, layanan, aplikasi,
+          dokumentasi, dan laporan Instalasi Keselamatan
+          dan Kesehatan Kerja, Pengelolaan Limbah dan
+          Biorepositori.
+        </p>
+
+        <div class="hero-buttons">
+          <a href="#layanan" class="btn btn-green">
+            Lihat Layanan
+          </a>
+
+          <a href="#aplikasi" class="btn btn-white">
+            Aplikasi K3PLB
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section class="about" id="profil">
+      <div class="container">
+        <div class="section-title">
+          <h2>Profil Instalasi</h2>
+          <p>Mengenal Instalasi K3PLB</p>
+        </div>
+
+        <div class="about-text">
+          <p>
+            Instalasi Keselamatan dan Kesehatan Kerja,
+            Pengelolaan Limbah dan Biorepositori
+            BALAI LABKESMAS MAKASSAR mendukung
+            pelaksanaan keselamatan dan kesehatan kerja,
+            pengelolaan limbah laboratorium, serta
+            pengelolaan biorepositori.
+          </p>
+          <br>
+          <p>
+            Website ini dikembangkan sebagai sarana
+            informasi, dokumentasi, dan penyajian
+            laporan kegiatan instalasi.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section id="layanan">
+      <div class="container">
+        <div class="section-title">
+          <h2>Bidang Layanan</h2>
+          <p>Ruang lingkup kegiatan Instalasi K3PLB</p>
+        </div>
+
+        <div class="cards">
+          <div class="card">
+            <div class="icon">🦺</div>
+            <h3>Keselamatan dan Kesehatan Kerja</h3>
+            <p>
+              Pemantauan K3, penggunaan APD,
+              APAR, Kotak P3K, dan kesiapsiagaan
+              keadaan darurat.
+            </p>
+          </div>
+
+          <div class="card">
+            <div class="icon">♻️</div>
+            <h3>Pengelolaan Limbah</h3>
+            <p>
+              Informasi pengelolaan limbah
+              laboratorium dan pemantauan
+              fasilitas pengelolaan limbah.
+            </p>
+          </div>
+
+          <div class="card">
+            <div class="icon">🧬</div>
+            <h3>Biorepositori</h3>
+            <p>
+              Informasi pengelolaan,
+              penyimpanan, pemanfaatan,
+              dan dokumentasi spesimen.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="aplikasi" class="about">
+      <div class="container">
+        <div class="section-title">
+          <h2>Aplikasi K3PLB</h2>
+          <p>Sistem informasi dan pemantauan instalasi</p>
+        </div>
+
+        <div class="cards">
+          <div class="card">
+            <div class="icon">🧯</div>
+            <h3>Pemantauan APAR</h3>
+            <p>
+              Aplikasi pemantauan dan
+              rekapitulasi kondisi APAR.
+            </p>
+            <span class="status">Segera dihubungkan</span>
+          </div>
+
+          <div class="card">
+            <div class="icon">🩹</div>
+            <h3>Pemantauan Kotak P3K</h3>
+            <p>
+              Pencatatan isi dan penggunaan
+              obat-obatan Kotak P3K.
+            </p>
+            <span class="status">Segera dihubungkan</span>
+          </div>
+
+          <div class="card">
+            <div class="icon">🧬</div>
+            <h3>Biorepositori</h3>
+            <p>
+              Sistem registrasi, penyimpanan,
+              dan pengelolaan spesimen.
+            </p>
+            <span class="status">Segera dihubungkan</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="laporan">
+      <div class="container">
+        <div class="section-title">
+          <h2>Laporan dan Dokumentasi</h2>
+          <p>Informasi hasil kegiatan instalasi</p>
+        </div>
+
+        <div class="cards">
+          <div class="card">
+            <div class="icon">📄</div>
+            <h3>Laporan Pemantauan</h3>
+            <p>
+              Rekapitulasi hasil pemantauan
+              K3 dan fasilitas laboratorium.
+            </p>
+            <span class="status">Laporan akan ditambahkan</span>
+          </div>
+
+          <div class="card">
+            <div class="icon">📷</div>
+            <h3>Dokumentasi Kegiatan</h3>
+            <p>
+              Dokumentasi kegiatan K3,
+              pengelolaan limbah,
+              dan biorepositori.
+            </p>
+            <span class="status">Dokumentasi akan ditambahkan</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="contact" id="kontak">
+      <div class="container">
+        <div class="section-title">
+          <h2>Kontak</h2>
+          <p>INSTALASI K3PLB</p>
+        </div>
+
+        <p><strong>BALAI LABKESMAS MAKASSAR</strong></p>
+        <p>
+          Keselamatan dan Kesehatan Kerja,
+          Pengelolaan Limbah dan Biorepositori
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>
+      © 2026 INSTALASI K3PLB
+      BALAI LABKESMAS MAKASSAR
+    </p>
+    <p>Website Informasi dan Dokumentasi Instalasi</p>
+  </footer>
+
+</body>
+</html>
