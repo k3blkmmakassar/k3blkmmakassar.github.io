@@ -227,6 +227,32 @@
       font-weight: bold;
     }
 
+    .drive-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 22px;
+      align-items: start;
+    }
+
+    .drive-card { min-width: 0; }
+
+    .drive-frame {
+      display: block;
+      width: 100%;
+      height: 430px;
+      margin-top: 18px;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      background: #f8fafc;
+    }
+
+    .drive-link { text-decoration: none; }
+
+    @media (max-width: 700px) {
+      .drive-grid { grid-template-columns: 1fr; }
+      .drive-frame { height: 380px; }
+    }
+
     .contact {
       background: white;
       text-align: center;
@@ -464,29 +490,32 @@
       <div class="container">
         <div class="section-title">
           <h2>Laporan dan Dokumentasi</h2>
-          <p>Informasi hasil kegiatan instalasi</p>
+          <p>Arsip laporan pemantauan dan dokumentasi kegiatan INSTALASI K3PLB</p>
         </div>
 
-        <div class="cards">
-          <div class="card">
+        <div class="drive-grid">
+          <div class="card drive-card">
             <div class="icon">📄</div>
             <h3>Laporan Pemantauan</h3>
-            <p>
-              Rekapitulasi hasil pemantauan
-              K3 dan fasilitas laboratorium.
-            </p>
-            <span class="status">Laporan akan ditambahkan</span>
+            <p>Daftar laporan pemantauan K3PLB yang tersimpan di Google Drive.</p>
+            <iframe class="drive-frame"
+              src="https://drive.google.com/embeddedfolderview?id=1GzW9zxZhJ2MGeO2_fAYLUUEhYMIJFNWX#list"
+              title="Daftar Laporan Pemantauan" loading="lazy"></iframe>
+            <a class="status drive-link"
+              href="https://drive.google.com/drive/folders/1GzW9zxZhJ2MGeO2_fAYLUUEhYMIJFNWX"
+              target="_blank" rel="noopener">Buka Folder Laporan Pemantauan</a>
           </div>
 
-          <div class="card">
+          <div class="card drive-card">
             <div class="icon">📷</div>
             <h3>Dokumentasi Kegiatan</h3>
-            <p>
-              Dokumentasi kegiatan K3,
-              pengelolaan limbah,
-              dan biorepositori.
-            </p>
-            <span class="status">Dokumentasi akan ditambahkan</span>
+            <p>Galeri dokumentasi kegiatan K3, pengelolaan limbah, dan biorepositori.</p>
+            <iframe class="drive-frame"
+              src="https://drive.google.com/embeddedfolderview?id=11llGNI16q8E5RC3WepaCoilcaXML0xMx#grid"
+              title="Galeri Dokumentasi Kegiatan" loading="lazy"></iframe>
+            <a class="status drive-link"
+              href="https://drive.google.com/drive/folders/11llGNI16q8E5RC3WepaCoilcaXML0xMx"
+              target="_blank" rel="noopener">Buka Folder Dokumentasi Kegiatan</a>
           </div>
         </div>
       </div>
