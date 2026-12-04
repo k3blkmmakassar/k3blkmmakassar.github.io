@@ -242,6 +242,35 @@
       margin-top: 18px;
     }
 
+    .archive-group {
+      margin-top: 20px;
+      padding-top: 16px;
+      border-top: 1px solid #e2e8f0;
+    }
+    .archive-group:first-child {
+      margin-top: 16px;
+    }
+    .archive-group h4 {
+      color: var(--blue);
+      font-size: 15px;
+      margin-bottom: 8px;
+    }
+    .archive-folder-note {
+      display: block;
+      color: #64748b;
+      font-size: 11px;
+      margin-top: 4px;
+      overflow-wrap: anywhere;
+    }
+    .archive-empty {
+      color: #64748b;
+      background: #f8fafc;
+      border: 1px dashed #cbd5e1;
+      border-radius: 9px;
+      padding: 12px;
+      font-size: 12px;
+    }
+
     .file-item {
       display: flex;
       align-items: center;
@@ -521,15 +550,15 @@
         </p>
     </div>
 
-    <!-- LAYANAN INVENTARIS BARANG -->
+    <!-- LAYANAN PENGELOLAAN LINGKUNGAN -->
     <div class="card">
-        <div class="icon">📦</div>
-        <h3>Inventaris Barang K3PLB</h3>
+        <div class="icon">🌿</div>
+        <h3>Pengelolaan Lingkungan</h3>
         <p>
-            Pengelolaan inventaris barang,
-            pencatatan barang masuk dan keluar,
-            pemantauan stok, serta pelaporan
-            persediaan barang Instalasi K3PLB.
+            Pengelolaan dokumen Rintek, UKL-UPL,
+            pemantauan kualitas lingkungan, serta
+            pengelolaan dan pemusnahan limbah
+            laboratorium sesuai ketentuan.
         </p>
     </div>
 
@@ -621,7 +650,7 @@
           <div class="card drive-card">
             <div class="icon">📄</div>
             <h3>Laporan Pemantauan</h3>
-            <p>Daftar laporan pemantauan K3PLB. Pilih tombol Lihat untuk membaca PDF langsung di website.</p>
+            <p>Arsip laporan PDF berdasarkan bidang layanan. Pilih tombol Lihat PDF untuk membaca dokumen langsung di website.</p>
             <div id="daftarLaporan" class="file-list">
               <div class="load-message">Menghubungkan ke arsip laporan...</div>
             </div>
@@ -630,7 +659,7 @@
           <div class="card drive-card">
             <div class="icon">📷</div>
             <h3>Dokumentasi Kegiatan</h3>
-            <p>Galeri dokumentasi kegiatan K3, pengelolaan limbah, dan biorepositori. Klik foto untuk memperbesar.</p>
+            <p>Galeri foto kegiatan berdasarkan bidang layanan. Klik foto untuk memperbesar.</p>
             <div id="galeriDokumentasi" class="gallery-grid">
               <div class="load-message">Memuat dokumentasi kegiatan...</div>
             </div>
@@ -706,71 +735,141 @@
       return tombol;
     }
 
+    const URUTAN_BIDANG = [
+      "Pemantauan K3PLB",
+      "Pengelolaan Biorepositori",
+      "Pengelolaan Lingkungan"
+    ];
+
+    function kelompokkanFileMenurutBidang(files) {
+      const kelompok = {};
+      URUTAN_BIDANG.forEach(nama => kelompok[nama] = []);
+
+      (files || []).forEach(file => {
+        const namaBidang = file.bidang || "Lainnya";
+        if (!kelompok[namaBidang]) kelompok[namaBidang] = [];
+        kelompok[namaBidang].push(file);
+      });
+
+      return kelompok;
+    }
+
+    function buatJudulKelompok(namaBidang) {
+      const judul = document.createElement("h4");
+      judul.textContent = namaBidang;
+      return judul;
+    }
+
     function tampilkanDaftarLaporan(files) {
       const wadah = document.getElementById("daftarLaporan");
       wadah.innerHTML = "";
+
       const pdfFiles = (files || []).filter(file =>
         (file.mimeType || "").toLowerCase() === "application/pdf" ||
         (file.nama || "").toLowerCase().endsWith(".pdf")
       );
+      const kelompok = kelompokkanFileMenurutBidang(pdfFiles);
+      const namaKelompok = Object.keys(kelompok);
+      let jumlahPdf = 0;
 
-      if (!pdfFiles.length) {
-        tampilkanPesan("daftarLaporan", "Belum ada file PDF laporan yang tersedia.");
+      namaKelompok.forEach(namaBidang => {
+        const bagian = document.createElement("div");
+        bagian.className = "archive-group";
+        bagian.appendChild(buatJudulKelompok(namaBidang));
+
+        const daftar = document.createElement("div");
+        daftar.className = "file-list";
+        const daftarBidang = kelompok[namaBidang];
+
+        if (!daftarBidang.length) {
+          const kosong = document.createElement("div");
+          kosong.className = "archive-empty";
+          kosong.textContent = "Belum ada file PDF pada bidang layanan ini.";
+          daftar.appendChild(kosong);
+        } else {
+          jumlahPdf += daftarBidang.length;
+          daftarBidang.forEach(file => {
+            const item = document.createElement("div");
+            item.className = "file-item";
+
+            const simbol = document.createElement("div");
+            simbol.className = "file-symbol";
+            simbol.textContent = "📕";
+
+            const info = document.createElement("div");
+            info.className = "file-info";
+            const nama = document.createElement("strong");
+            nama.textContent = file.nama || "Dokumen PDF";
+            const tanggal = document.createElement("small");
+            tanggal.textContent = formatTanggalFile(file.tanggal);
+            const lokasi = document.createElement("small");
+            lokasi.className = "archive-folder-note";
+            lokasi.textContent = file.folderPath || "";
+            info.append(nama, tanggal, lokasi);
+
+            item.append(simbol, info, buatTombolPreview(file, "pdf"));
+            daftar.appendChild(item);
+          });
+        }
+
+        bagian.appendChild(daftar);
+        wadah.appendChild(bagian);
+      });
+
+      if (!jumlahPdf) {
+        // Ketiga bidang tetap ditampilkan agar pengguna mengetahui struktur arsip.
         return;
       }
-
-      pdfFiles.forEach(file => {
-        const item = document.createElement("div");
-        item.className = "file-item";
-
-        const simbol = document.createElement("div");
-        simbol.className = "file-symbol";
-        simbol.textContent = "📕";
-
-        const info = document.createElement("div");
-        info.className = "file-info";
-        const nama = document.createElement("strong");
-        nama.textContent = file.nama || "Dokumen PDF";
-        const tanggal = document.createElement("small");
-        tanggal.textContent = formatTanggalFile(file.tanggal);
-        info.append(nama, tanggal);
-
-        item.append(simbol, info, buatTombolPreview(file, "pdf"));
-        wadah.appendChild(item);
-      });
     }
 
     function tampilkanGaleri(files) {
       const wadah = document.getElementById("galeriDokumentasi");
       wadah.innerHTML = "";
+
       const fotoFiles = (files || []).filter(file =>
         (file.mimeType || "").toLowerCase().startsWith("image/")
       );
+      const kelompok = kelompokkanFileMenurutBidang(fotoFiles);
 
-      if (!fotoFiles.length) {
-        tampilkanPesan("galeriDokumentasi", "Belum ada foto dokumentasi yang tersedia.");
-        return;
-      }
+      Object.keys(kelompok).forEach(namaBidang => {
+        const bagian = document.createElement("div");
+        bagian.className = "archive-group";
+        bagian.appendChild(buatJudulKelompok(namaBidang));
 
-      fotoFiles.forEach(file => {
-        const tombol = document.createElement("button");
-        tombol.type = "button";
-        tombol.className = "gallery-item";
-        tombol.addEventListener("click", () => bukaPreview(file, "image"));
+        const galeri = document.createElement("div");
+        galeri.className = "gallery-grid";
+        const daftarBidang = kelompok[namaBidang];
 
-        const gambar = document.createElement("img");
-        gambar.loading = "lazy";
-        gambar.alt = file.nama || "Dokumentasi Kegiatan";
-        gambar.src = file.thumbnailUrl || ("https://drive.google.com/thumbnail?id=" + encodeURIComponent(file.id) + "&sz=w600");
-        gambar.onerror = () => {
-          gambar.onerror = null;
-          gambar.src = "https://drive.google.com/uc?export=view&id=" + encodeURIComponent(file.id);
-        };
+        if (!daftarBidang.length) {
+          const kosong = document.createElement("div");
+          kosong.className = "archive-empty";
+          kosong.textContent = "Belum ada foto dokumentasi pada bidang layanan ini.";
+          galeri.appendChild(kosong);
+        } else {
+          daftarBidang.forEach(file => {
+            const tombol = document.createElement("button");
+            tombol.type = "button";
+            tombol.className = "gallery-item";
+            tombol.addEventListener("click", () => bukaPreview(file, "image"));
 
-        const nama = document.createElement("span");
-        nama.textContent = file.nama || "Foto dokumentasi";
-        tombol.append(gambar, nama);
-        wadah.appendChild(tombol);
+            const gambar = document.createElement("img");
+            gambar.loading = "lazy";
+            gambar.alt = file.nama || "Dokumentasi Kegiatan";
+            gambar.src = file.thumbnailUrl || ("https://drive.google.com/thumbnail?id=" + encodeURIComponent(file.id) + "&sz=w600");
+            gambar.onerror = () => {
+              gambar.onerror = null;
+              gambar.src = "https://drive.google.com/uc?export=view&id=" + encodeURIComponent(file.id);
+            };
+
+            const nama = document.createElement("span");
+            nama.textContent = file.nama || "Foto dokumentasi";
+            tombol.append(gambar, nama);
+            galeri.appendChild(tombol);
+          });
+        }
+
+        bagian.appendChild(galeri);
+        wadah.appendChild(bagian);
       });
     }
 
