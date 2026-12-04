@@ -379,6 +379,20 @@
       font-size: 18px;
       cursor: pointer;
     }
+    .modal-fullscreen {
+  border: 0;
+  border-radius: 6px;
+  padding: 7px 12px;
+  background: #15966b;
+  color: white;
+  font-size: 13px;
+  cursor: pointer;
+  margin-left: auto;
+}
+
+.modal-fullscreen:hover {
+  background: #117a58;
+}
     .modal-body {
       flex: 1;
       min-height: 0;
@@ -697,12 +711,21 @@
   <div id="previewModal" class="modal" role="dialog" aria-modal="true" aria-label="Pratinjau file">
     <div class="modal-content">
       <div class="modal-header">
-        <strong id="previewTitle" class="modal-title">Pratinjau File</strong>
-        <button type="button" class="modal-close" onclick="tutupPreview()" aria-label="Tutup">✕</button>
-      </div>
-      <div id="previewBody" class="modal-body"></div>
-    </div>
+  <strong id="previewTitle" class="modal-title">Pratinjau File</strong>
+
+  <div class="modal-actions">
+    <button type="button"
+      class="modal-fullscreen"
+      onclick="togglePreviewFullscreen()">
+      ⛶ Layar Penuh
+    </button>
+
+    <button type="button"
+      class="modal-close"
+      onclick="tutupPreview()"
+      aria-label="Tutup">✕</button>
   </div>
+</div>
 
   <script>
     // URL WEB SERVICE WEBSITE K3PLB
@@ -897,6 +920,19 @@
       document.body.style.overflow = "hidden";
     }
 
+    function togglePreviewFullscreen() {
+  const modal = document.getElementById("previewModal");
+
+  if (!modal) return;
+
+  if (!document.fullscreenElement) {
+    modal.requestFullscreen().catch(function(err) {
+      console.error("Gagal membuka layar penuh:", err);
+    });
+  } else {
+    document.exitFullscreen();
+  }
+}
     function tutupPreview() {
       const modal = document.getElementById("previewModal");
       modal.classList.remove("show");
@@ -907,20 +943,14 @@
     document.getElementById("previewModal").addEventListener("click", function(event) {
       if (event.target === this) tutupPreview();
     });
-
-    document.addEventListener("keydown", function(event) {
-      if (event.key === "Escape") tutupPreview();
-    });
-
-    // Apps Script mengirim JSONP agar dapat dibaca dari GitHub Pages.
-    function muatArsipK3PLB() {
-      const callbackName = "terimaDataArsipK3PLB";
-      let selesai = false;
-      const script = document.createElement("script");
-      const batasWaktu = setTimeout(() => {
-        if (selesai) return;
-        selesai = true;
-        script.remove();
+document.addEventListener("keydown", function(event) {
+  if (event.key === "Escape") {
+    if (document.fullscreenElement) {
+      return;
+    }
+    tutupPreview();
+  }
+});
         tampilkanPesan("daftarLaporan", "Arsip belum dapat dimuat. Periksa koneksi atau deployment Web Service.", true);
         tampilkanPesan("galeriDokumentasi", "Dokumentasi belum dapat dimuat. Silakan muat ulang halaman.", true);
       }, 20000);
