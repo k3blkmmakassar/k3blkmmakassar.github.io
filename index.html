@@ -146,6 +146,41 @@
     @media (max-width:850px) { .dashboard-stats { grid-template-columns:repeat(2,minmax(0,1fr)); } }
     @media (max-width:560px) { .dashboard-heading { display:block; } .dashboard-heading h2 { font-size:23px; } .dashboard-stats { gap:10px; } .dashboard-stat { padding:15px; } .dashboard-stat strong { font-size:25px; } .dashboard-shortcuts { grid-template-columns:1fr; gap:10px; } }
 
+    .about {
+      background: linear-gradient(180deg, #ffffff 0%, #f2f8ff 100%);
+      border-bottom: 1px solid #dce9f5;
+      padding-top: 54px;
+      padding-bottom: 54px;
+    }
+    #profil .section-title {
+      margin-bottom: 20px;
+    }
+    #profil .section-title h2 {
+      font-size: clamp(27px, 3.2vw, 36px);
+      letter-spacing: .2px;
+      margin-bottom: 6px;
+    }
+    #profil .section-title p {
+      color: #2875a8;
+      font-weight: 700;
+    }
+    #profil .about-text {
+      max-width: 920px;
+      padding: 24px 28px;
+      border: 1px solid #cfe2f4;
+      border-left: 6px solid #15966b;
+      border-radius: 16px;
+      background: #ffffff;
+      box-shadow: 0 8px 24px rgba(18, 54, 80, .07);
+      text-align: left;
+      font-size: 16px;
+    }
+    #profil .about-text p + p {
+      margin-top: 14px;
+      color: #52677b;
+      font-size: 14px;
+    }
+
     .hero-content {
       max-width: 1050px;
       margin: auto;
@@ -797,8 +832,8 @@
 
     <nav>
       <a href="#beranda">Beranda</a>
-      <a href="#dashboard">Dashboard</a>
       <a href="#profil">Profil</a>
+      <a href="#dashboard">Dashboard</a>
       <a href="#berita">Berita &amp; Informasi</a>
       <a href="#aplikasi">Aplikasi</a>
       <a href="#laporan">Laporan</a>
@@ -828,6 +863,33 @@
           <a href="#aplikasi" class="btn btn-white">
             Aplikasi K3PLB
           </a>
+        </div>
+      </div>
+    </section>
+
+
+    <section class="about" id="profil">
+      <div class="container">
+        <div class="section-title">
+          <h2>Profil Instalasi</h2>
+          <p>Mengenal Instalasi K3PLB</p>
+        </div>
+
+        <div class="about-text">
+          <p>
+            Instalasi Keselamatan dan Kesehatan Kerja,
+            Pengelolaan Limbah dan Biorepositori
+            BALAI LABKESMAS MAKASSAR mendukung
+            pelaksanaan keselamatan dan kesehatan kerja,
+            pengelolaan limbah laboratorium, serta
+            pengelolaan biorepositori.
+          </p>
+          <br>
+          <p>
+            Website ini dikembangkan sebagai sarana
+            informasi, dokumentasi, dan penyajian
+            laporan kegiatan instalasi.
+          </p>
         </div>
       </div>
     </section>
@@ -872,33 +934,6 @@
         </div>
       </div>
     </section>
-
-    <section class="about" id="profil">
-      <div class="container">
-        <div class="section-title">
-          <h2>Profil Instalasi</h2>
-          <p>Mengenal Instalasi K3PLB</p>
-        </div>
-
-        <div class="about-text">
-          <p>
-            Instalasi Keselamatan dan Kesehatan Kerja,
-            Pengelolaan Limbah dan Biorepositori
-            BALAI LABKESMAS MAKASSAR mendukung
-            pelaksanaan keselamatan dan kesehatan kerja,
-            pengelolaan limbah laboratorium, serta
-            pengelolaan biorepositori.
-          </p>
-          <br>
-          <p>
-            Website ini dikembangkan sebagai sarana
-            informasi, dokumentasi, dan penyajian
-            laporan kegiatan instalasi.
-          </p>
-        </div>
-      </div>
-    </section>
-
 
     <section id="berita" class="news-section">
       <div class="container">
