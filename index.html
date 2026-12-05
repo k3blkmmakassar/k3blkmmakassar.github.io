@@ -96,6 +96,25 @@
       color: white;
     }
 
+
+    /* Dashboard ringkasan */
+    .dashboard-section { background: #f7fafc; padding-top: 42px; padding-bottom: 48px; }
+    .dashboard-heading { display:flex; align-items:flex-end; justify-content:space-between; gap:16px; margin-bottom:22px; }
+    .dashboard-heading h2 { color:var(--blue); font-size:26px; margin-bottom:4px; }
+    .dashboard-heading p { color:#64748b; font-size:14px; }
+    .dashboard-stats { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:16px; }
+    .dashboard-stat { background:#fff; border:1px solid #e2eaf1; border-radius:15px; padding:20px; box-shadow:0 5px 18px rgba(18,54,80,.06); min-width:0; }
+    .dashboard-stat-top { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+    .dashboard-stat-icon { width:42px; height:42px; display:grid; place-items:center; border-radius:12px; background:#eaf3fa; font-size:22px; }
+    .dashboard-stat strong { display:block; color:var(--blue); font-size:30px; line-height:1.2; margin-top:14px; }
+    .dashboard-stat span:last-child { display:block; color:#64748b; font-size:13px; margin-top:4px; }
+    .dashboard-shortcuts { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; margin-top:18px; }
+    .dashboard-shortcut { display:flex; align-items:center; gap:12px; padding:14px 16px; border-radius:12px; background:#fff; border:1px solid #e2eaf1; color:var(--blue); text-decoration:none; font-weight:bold; transition:.2s ease; }
+    .dashboard-shortcut:hover { border-color:var(--green); transform:translateY(-2px); }
+    .dashboard-shortcut span:first-child { font-size:22px; }
+    @media (max-width:850px) { .dashboard-stats { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+    @media (max-width:560px) { .dashboard-heading { display:block; } .dashboard-heading h2 { font-size:23px; } .dashboard-stats { gap:10px; } .dashboard-stat { padding:15px; } .dashboard-stat strong { font-size:25px; } .dashboard-shortcuts { grid-template-columns:1fr; gap:10px; } }
+
     .hero-content {
       max-width: 1050px;
       margin: auto;
@@ -747,6 +766,7 @@
 
     <nav>
       <a href="#beranda">Beranda</a>
+      <a href="#dashboard">Dashboard</a>
       <a href="#profil">Profil</a>
       <a href="#berita">Berita &amp; Informasi</a>
       <a href="#aplikasi">Aplikasi</a>
@@ -777,6 +797,47 @@
           <a href="#aplikasi" class="btn btn-white">
             Aplikasi K3PLB
           </a>
+        </div>
+      </div>
+    </section>
+
+
+    <section class="dashboard-section" id="dashboard">
+      <div class="container">
+        <div class="dashboard-heading">
+          <div>
+            <h2>Dashboard K3PLB</h2>
+            <p>Ringkasan informasi dan layanan INSTALASI K3PLB</p>
+          </div>
+        </div>
+
+        <div class="dashboard-stats" aria-live="polite">
+          <article class="dashboard-stat">
+            <div class="dashboard-stat-top"><span>Arsip Laporan</span><span class="dashboard-stat-icon" aria-hidden="true">📄</span></div>
+            <strong id="statJumlahLaporan">Memuat...</strong>
+            <span>File laporan PDF</span>
+          </article>
+          <article class="dashboard-stat">
+            <div class="dashboard-stat-top"><span>Dokumentasi</span><span class="dashboard-stat-icon" aria-hidden="true">📷</span></div>
+            <strong id="statJumlahFoto">Memuat...</strong>
+            <span>Foto kegiatan</span>
+          </article>
+          <article class="dashboard-stat">
+            <div class="dashboard-stat-top"><span>Berita Aktif</span><span class="dashboard-stat-icon" aria-hidden="true">📰</span></div>
+            <strong id="statJumlahBerita">Memuat...</strong>
+            <span>Berita yang dipublikasikan</span>
+          </article>
+          <article class="dashboard-stat">
+            <div class="dashboard-stat-top"><span>Bidang Layanan</span><span class="dashboard-stat-icon" aria-hidden="true">🏢</span></div>
+            <strong id="statJumlahBidang">3</strong>
+            <span>Bidang layanan K3PLB</span>
+          </article>
+        </div>
+
+        <div class="dashboard-shortcuts" aria-label="Akses cepat dashboard">
+          <a class="dashboard-shortcut" href="#aplikasi"><span aria-hidden="true">🖥️</span><span>Aplikasi Operasional</span></a>
+          <a class="dashboard-shortcut" href="#laporan"><span aria-hidden="true">📁</span><span>Arsip Laporan</span></a>
+          <a class="dashboard-shortcut" href="#galeri"><span aria-hidden="true">🖼️</span><span>Dokumentasi Kegiatan</span></a>
         </div>
       </div>
     </section>
@@ -958,6 +1019,7 @@
             <div class="icon">📷</div>
             <h3>Dokumentasi Kegiatan</h3>
             <p>Galeri foto kegiatan berdasarkan bidang layanan. Klik foto untuk memperbesar.</p>
+            <div id="galeri" class="gallery-anchor"></div>
             <div id="galeriDokumentasi" class="gallery-grid">
               <div class="load-message">Memuat dokumentasi kegiatan...</div>
             </div>
@@ -1319,6 +1381,33 @@
       return teks;
     }
 
+    function hitungBeritaAktif(berita) {
+      return (berita || []).filter(item => {
+        const status = String(nilaiBerita(item, "Status") || "").trim().toLowerCase();
+        return !["draft", "nonaktif", "arsip", "tidak", "false"].includes(status);
+      }).length;
+    }
+
+    function perbaruiDashboard(data) {
+      const laporan = (data.laporan || []).filter(file =>
+        (file.mimeType || "").toLowerCase() === "application/pdf" ||
+        (file.nama || "").toLowerCase().endsWith(".pdf")
+      );
+      const foto = (data.dokumentasi || []).filter(file =>
+        (file.mimeType || "").toLowerCase().startsWith("image/")
+      );
+      const isi = [
+        ["statJumlahLaporan", laporan.length],
+        ["statJumlahFoto", foto.length],
+        ["statJumlahBerita", hitungBeritaAktif(data.berita || [])],
+        ["statJumlahBidang", URUTAN_BIDANG.length]
+      ];
+      isi.forEach(([id, angka]) => {
+        const elemen = document.getElementById(id);
+        if (elemen) elemen.textContent = Number(angka).toLocaleString("id-ID");
+      });
+    }
+
     function tampilkanBerita(berita) {
       const wadah = document.getElementById("daftarBerita");
       const jumlah = document.getElementById("jumlahBerita");
@@ -1620,6 +1709,10 @@ document.addEventListener("keydown", function(event) {
         selesai = true;
         script.remove();
         delete window[callbackName];
+        ["statJumlahLaporan", "statJumlahFoto", "statJumlahBerita"].forEach(id => {
+          const elemen = document.getElementById(id);
+          if (elemen) elemen.textContent = "—";
+        });
         tampilkanPesan("daftarLaporan", "Arsip belum dapat dimuat. Periksa koneksi atau deployment Web Service.", true);
         tampilkanPesan("galeriDokumentasi", "Dokumentasi belum dapat dimuat. Silakan muat ulang halaman.", true);
         tampilkanPesan("slideDokumentasi", "Foto dokumentasi belum dapat dimuat.", true);
@@ -1634,6 +1727,10 @@ document.addEventListener("keydown", function(event) {
         delete window[callbackName];
 
         if (!data || data.status !== "success") {
+          ["statJumlahLaporan", "statJumlahFoto", "statJumlahBerita"].forEach(id => {
+            const elemen = document.getElementById(id);
+            if (elemen) elemen.textContent = "—";
+          });
           const pesan = data && data.pesan ? data.pesan : "Respons Web Service tidak sesuai.";
           tampilkanPesan("daftarLaporan", "Gagal memuat laporan: " + pesan, true);
           tampilkanPesan("galeriDokumentasi", "Gagal memuat dokumentasi: " + pesan, true);
@@ -1642,6 +1739,7 @@ document.addEventListener("keydown", function(event) {
           return;
         }
 
+        perbaruiDashboard(data);
         tampilkanDaftarLaporan(data.laporan || []);
         tampilkanGaleri(data.dokumentasi || []);
         tampilkanSlideDokumentasi(data.dokumentasi || []);
@@ -1653,6 +1751,10 @@ document.addEventListener("keydown", function(event) {
         selesai = true;
         clearTimeout(batasWaktu);
         delete window[callbackName];
+        ["statJumlahLaporan", "statJumlahFoto", "statJumlahBerita"].forEach(id => {
+          const elemen = document.getElementById(id);
+          if (elemen) elemen.textContent = "—";
+        });
         tampilkanPesan("daftarLaporan", "Tidak dapat menghubungi Web Service. Periksa URL deployment.", true);
         tampilkanPesan("galeriDokumentasi", "Tidak dapat menghubungi Web Service. Periksa URL deployment.", true);
         tampilkanPesan("slideDokumentasi", "Tidak dapat menghubungi Web Service.", true);
