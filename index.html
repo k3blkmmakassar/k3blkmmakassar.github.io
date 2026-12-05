@@ -1181,9 +1181,12 @@
 
     let bidangLaporanAktif = "";
 
+    function namaBidangFile(file) {
+      return String(file.bidang || "").trim() || "Lainnya";
+    }
+
     function tampilkanDaftarLaporan(files) {
       arsipLaporanAsli = (files || []).filter(isFilePdf);
-      siapkanFilterLaporan(arsipLaporanAsli);
       tampilkanFolderLaporan();
     }
 
@@ -1194,9 +1197,16 @@
       isi.hidden = true;
       bidangLaporanAktif = "";
 
+      // Tiga bidang utama selalu ditampilkan. Bidang tambahan dari Web Service
+      // juga dibuatkan folder agar tidak ada arsip PDF yang tersembunyi.
+      const bidangTambahan = [...new Set(arsipLaporanAsli.map(namaBidangFile))]
+        .filter(nama => !URUTAN_BIDANG.includes(nama))
+        .sort((a, b) => a.localeCompare(b, "id"));
+      const semuaBidang = [...URUTAN_BIDANG, ...bidangTambahan];
+
       wadah.innerHTML = "";
-      URUTAN_BIDANG.forEach((namaBidang, indeks) => {
-        const jumlah = arsipLaporanAsli.filter(file => (file.bidang || "Lainnya") === namaBidang).length;
+      semuaBidang.forEach(namaBidang => {
+        const jumlah = arsipLaporanAsli.filter(file => namaBidangFile(file) === namaBidang).length;
         const tombol = document.createElement("button");
         tombol.type = "button";
         tombol.className = "archive-folder-card";
@@ -1218,6 +1228,8 @@
       document.getElementById("judulFolderLaporan").textContent = namaBidang;
       document.getElementById("cariLaporan").value = "";
       document.getElementById("filterTahunLaporan").value = "";
+      const laporanBidang = arsipLaporanAsli.filter(file => namaBidangFile(file) === namaBidang);
+      siapkanFilterLaporan(laporanBidang);
       renderFilterLaporan();
     }
 
@@ -1229,7 +1241,7 @@
       const tahun = document.getElementById("filterTahunLaporan").value;
 
       const semuaBidang = arsipLaporanAsli.filter(file =>
-        (file.bidang || "Lainnya") === bidangLaporanAktif
+        namaBidangFile(file) === bidangLaporanAktif
       );
       const hasil = semuaBidang.filter(file => {
         const cocokKata = !kata || ((file.nama || "") + " " + (file.folderPath || "")).toLowerCase().includes(kata);
