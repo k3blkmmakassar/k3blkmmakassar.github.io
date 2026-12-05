@@ -263,6 +263,50 @@
       color: #64748b;
       font-size: 12px;
     }
+    .archive-folder-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin-top: 20px;
+    }
+    .archive-folder-card {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      width: 100%;
+      padding: 17px;
+      border: 1px solid #dbe5ee;
+      border-left: 5px solid var(--green);
+      border-radius: 12px;
+      background: #f8fbfd;
+      color: var(--blue);
+      text-align: left;
+      cursor: pointer;
+      transition: .2s ease;
+    }
+    .archive-folder-card:hover {
+      background: #eef7f5;
+      border-color: var(--green);
+      transform: translateY(-2px);
+    }
+    .archive-folder-icon { font-size: 30px; flex: 0 0 auto; }
+    .archive-folder-text { min-width: 0; flex: 1; }
+    .archive-folder-text strong { display: block; font-size: 15px; }
+    .archive-folder-text small { display: block; margin-top: 3px; color: #64748b; font-size: 12px; }
+    .archive-folder-arrow { font-size: 22px; color: var(--green); }
+    .archive-back-button {
+      margin-top: 18px;
+      border: 0;
+      border-radius: 8px;
+      padding: 10px 15px;
+      background: var(--blue2);
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .archive-back-button:hover { background: var(--green); }
+    .archive-current-title { margin-top: 16px; color: var(--blue); font-size: 17px; }
+
     @media (max-width: 700px) {
       .archive-filters { grid-template-columns: 1fr; }
     }
@@ -623,6 +667,8 @@
       .section-title h2 { font-size: 25px; }
       .drive-grid { grid-template-columns: 1fr; }
       .archive-filters { grid-template-columns: 1fr; }
+      .archive-folder-card { padding: 14px; }
+      .archive-folder-text strong { font-size: 14px; }
       .file-item { grid-template-columns: 28px minmax(0, 1fr); padding: 11px; }
       .preview-button { min-width: 100px; }
       .gallery-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
@@ -855,22 +901,23 @@
             <div class="icon">📄</div>
             <h3>Laporan Pemantauan</h3>
             <p>Arsip laporan PDF berdasarkan bidang layanan. Pilih tombol Lihat PDF untuk membaca dokumen langsung di website.</p>
-            <div class="archive-filters" aria-label="Filter arsip laporan">
-              <input id="cariLaporan" type="search" placeholder="Cari nama laporan..." aria-label="Cari nama laporan">
-              <select id="filterBidangLaporan" aria-label="Filter bidang layanan">
-                <option value="">Semua Bidang</option>
-                <option value="Pemantauan K3PLB">Pemantauan K3PLB</option>
-                <option value="Pengelolaan Biorepositori">Pengelolaan Biorepositori</option>
-                <option value="Pengelolaan Lingkungan">Pengelolaan Lingkungan</option>
-                <option value="Lainnya">Lainnya</option>
-              </select>
-              <select id="filterTahunLaporan" aria-label="Filter tahun laporan">
-                <option value="">Semua Tahun</option>
-              </select>
+            <div id="daftarFolderLaporan" class="archive-folder-grid" aria-label="Daftar bidang laporan">
+              <div class="load-message">Menyiapkan folder laporan...</div>
             </div>
-            <div id="jumlahLaporan" class="archive-count" aria-live="polite">Menyiapkan arsip laporan...</div>
-            <div id="daftarLaporan" class="file-list">
-              <div class="load-message">Menghubungkan ke arsip laporan...</div>
+
+            <div id="isiFolderLaporan" hidden>
+              <button type="button" id="kembaliFolderLaporan" class="archive-back-button">
+                ← Kembali ke Daftar Bidang
+              </button>
+              <h4 id="judulFolderLaporan" class="archive-current-title"></h4>
+              <div class="archive-filters" aria-label="Pencarian dan filter laporan">
+                <input id="cariLaporan" type="search" placeholder="Cari nama laporan..." aria-label="Cari nama laporan">
+                <select id="filterTahunLaporan" aria-label="Filter tahun laporan">
+                  <option value="">Semua Tahun</option>
+                </select>
+              </div>
+              <div id="jumlahLaporan" class="archive-count" aria-live="polite">Menyiapkan arsip laporan...</div>
+              <div id="daftarLaporan" class="file-list"></div>
             </div>
           </div>
 
@@ -1025,82 +1072,104 @@
       if (tahun.includes(tahunTerpilih)) pilihTahun.value = tahunTerpilih;
     }
 
+    let bidangLaporanAktif = "";
+
     function tampilkanDaftarLaporan(files) {
       arsipLaporanAsli = (files || []).filter(file =>
         (file.mimeType || "").toLowerCase() === "application/pdf" ||
         (file.nama || "").toLowerCase().endsWith(".pdf")
       );
       siapkanFilterLaporan(arsipLaporanAsli);
+      tampilkanFolderLaporan();
+    }
+
+    function tampilkanFolderLaporan() {
+      const wadah = document.getElementById("daftarFolderLaporan");
+      const isi = document.getElementById("isiFolderLaporan");
+      wadah.hidden = false;
+      isi.hidden = true;
+      bidangLaporanAktif = "";
+
+      wadah.innerHTML = "";
+      URUTAN_BIDANG.forEach((namaBidang, indeks) => {
+        const jumlah = arsipLaporanAsli.filter(file => (file.bidang || "Lainnya") === namaBidang).length;
+        const tombol = document.createElement("button");
+        tombol.type = "button";
+        tombol.className = "archive-folder-card";
+        tombol.innerHTML =
+          '<span class="archive-folder-icon">📁</span>' +
+          '<span class="archive-folder-text"><strong></strong><small></small></span>' +
+          '<span class="archive-folder-arrow">›</span>';
+        tombol.querySelector("strong").textContent = namaBidang;
+        tombol.querySelector("small").textContent = jumlah + " laporan PDF";
+        tombol.addEventListener("click", () => bukaFolderLaporan(namaBidang));
+        wadah.appendChild(tombol);
+      });
+    }
+
+    function bukaFolderLaporan(namaBidang) {
+      bidangLaporanAktif = namaBidang;
+      document.getElementById("daftarFolderLaporan").hidden = true;
+      document.getElementById("isiFolderLaporan").hidden = false;
+      document.getElementById("judulFolderLaporan").textContent = namaBidang;
+      document.getElementById("cariLaporan").value = "";
+      document.getElementById("filterTahunLaporan").value = "";
       renderFilterLaporan();
     }
+
+    document.getElementById("kembaliFolderLaporan").addEventListener("click", tampilkanFolderLaporan);
 
     function renderFilterLaporan() {
       const wadah = document.getElementById("daftarLaporan");
       const kata = (document.getElementById("cariLaporan").value || "").trim().toLowerCase();
-      const bidang = document.getElementById("filterBidangLaporan").value;
       const tahun = document.getElementById("filterTahunLaporan").value;
 
-      const hasil = arsipLaporanAsli.filter(file => {
-        const namaBidang = file.bidang || "Lainnya";
+      const semuaBidang = arsipLaporanAsli.filter(file =>
+        (file.bidang || "Lainnya") === bidangLaporanAktif
+      );
+      const hasil = semuaBidang.filter(file => {
         const cocokKata = !kata || ((file.nama || "") + " " + (file.folderPath || "")).toLowerCase().includes(kata);
-        const cocokBidang = !bidang || namaBidang === bidang;
         const cocokTahun = !tahun || tahunFile(file) === tahun;
-        return cocokKata && cocokBidang && cocokTahun;
+        return cocokKata && cocokTahun;
       }).sort((a, b) => tanggalFile(b) - tanggalFile(a));
 
       wadah.innerHTML = "";
-      const jumlah = document.getElementById("jumlahLaporan");
-      jumlah.textContent = hasil.length + " dari " + arsipLaporanAsli.length + " laporan PDF";
+      document.getElementById("jumlahLaporan").textContent =
+        hasil.length + " dari " + semuaBidang.length + " laporan PDF";
 
       if (!hasil.length) {
         const kosong = document.createElement("div");
         kosong.className = "archive-empty";
-        kosong.textContent = arsipLaporanAsli.length
+        kosong.textContent = semuaBidang.length
           ? "Tidak ada laporan yang sesuai dengan pencarian atau filter."
-          : "Belum ada file PDF pada arsip laporan.";
+          : "Belum ada laporan PDF pada bidang ini.";
         wadah.appendChild(kosong);
         return;
       }
 
-      const kelompok = kelompokkanFileMenurutBidang(hasil);
-      Object.keys(kelompok).forEach(namaBidang => {
-        const daftarBidang = kelompok[namaBidang];
-        if (!daftarBidang.length) return;
+      hasil.forEach(file => {
+        const item = document.createElement("div");
+        item.className = "file-item";
+        const simbol = document.createElement("div");
+        simbol.className = "file-symbol";
+        simbol.textContent = "📕";
 
-        const bagian = document.createElement("div");
-        bagian.className = "archive-group";
-        bagian.appendChild(buatJudulKelompok(namaBidang));
-        const daftar = document.createElement("div");
-        daftar.className = "file-list";
-
-        daftarBidang.forEach(file => {
-          const item = document.createElement("div");
-          item.className = "file-item";
-          const simbol = document.createElement("div");
-          simbol.className = "file-symbol";
-          simbol.textContent = "📕";
-
-          const info = document.createElement("div");
-          info.className = "file-info";
-          const nama = document.createElement("strong");
-          nama.textContent = file.nama || "Dokumen PDF";
-          const tanggal = document.createElement("small");
-          tanggal.textContent = formatTanggalFile(file.tanggal);
-          const lokasi = document.createElement("small");
-          lokasi.className = "archive-folder-note";
-          lokasi.textContent = file.folderPath || "";
-          info.append(nama, tanggal, lokasi);
-          item.append(simbol, info, buatTombolPreview(file, "pdf"));
-          daftar.appendChild(item);
-        });
-
-        bagian.appendChild(daftar);
-        wadah.appendChild(bagian);
+        const info = document.createElement("div");
+        info.className = "file-info";
+        const nama = document.createElement("strong");
+        nama.textContent = file.nama || "Dokumen PDF";
+        const tanggal = document.createElement("small");
+        tanggal.textContent = formatTanggalFile(file.tanggal);
+        const lokasi = document.createElement("small");
+        lokasi.className = "archive-folder-note";
+        lokasi.textContent = file.folderPath || "";
+        info.append(nama, tanggal, lokasi);
+        item.append(simbol, info, buatTombolPreview(file, "pdf"));
+        wadah.appendChild(item);
       });
     }
 
     document.getElementById("cariLaporan").addEventListener("input", renderFilterLaporan);
-    document.getElementById("filterBidangLaporan").addEventListener("change", renderFilterLaporan);
     document.getElementById("filterTahunLaporan").addEventListener("change", renderFilterLaporan);
 
     // GALERI FOTO BERGANTIAN DARI FOLDER DOKUMENTASI GOOGLE DRIVE
