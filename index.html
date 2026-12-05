@@ -543,19 +543,30 @@
     .slider-indicator.active { width: 20px; border-radius: 8px; background: var(--green); }
     .slider-caption { margin-top: 9px; color: #64748b; font-size: 11px; text-align: center; }
     .news-count { flex: 0 0 auto; color: #64748b; font-size: 11px; }
-    .news-list { display: grid; gap: 12px; }
-    .news-item { display: grid; grid-template-columns: 104px minmax(0,1fr); gap: 12px; padding: 11px; border: 1px solid #e2e8f0; border-radius: 11px; background: #f8fafc; }
-    .news-thumb { width: 104px; height: 92px; object-fit: cover; border-radius: 8px; background: #e2e8f0; }
-    .news-item h4 { color: var(--blue); font-size: 14px; line-height: 1.4; margin-bottom: 4px; }
-    .news-date { color: #64748b; font-size: 11px; display: block; margin-bottom: 5px; }
-    .news-summary { color: #475569; font-size: 12px; line-height: 1.5; }
-    .news-link { display: inline-block; margin-top: 7px; color: var(--blue2); font-size: 12px; font-weight: bold; text-decoration: none; }
+    .news-list { display: grid; gap: 13px; }
+    .news-featured { overflow: hidden; border: 1px solid #e2e8f0; border-radius: 12px; background: #fff; }
+    .news-featured-image { display: block; width: 100%; height: 190px; object-fit: cover; background: #e2e8f0; }
+    .news-featured-content { padding: 13px 14px 14px; }
+    .news-featured h4 { color: var(--blue); font-size: 16px; line-height: 1.4; margin-bottom: 5px; }
+    .news-date { color: #64748b; font-size: 11px; display: block; margin-bottom: 6px; }
+    .news-summary { color: #475569; font-size: 12px; line-height: 1.55; }
+    .news-link { display: inline-block; margin-top: 8px; color: var(--blue2); font-size: 12px; font-weight: bold; text-decoration: none; }
     .news-link:hover { color: var(--green); text-decoration: underline; }
+    .news-secondary { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .news-item { min-width: 0; overflow: hidden; border: 1px solid #e2e8f0; border-radius: 10px; background: #f8fafc; }
+    .news-item-image { display: block; width: 100%; height: 92px; object-fit: cover; background: #e2e8f0; }
+    .news-item-content { padding: 9px 10px 10px; }
+    .news-item h4 { color: var(--blue); font-size: 12px; line-height: 1.4; margin-bottom: 4px; overflow-wrap: anywhere; }
+    .news-item .news-date { font-size: 10px; margin-bottom: 0; }
+    .news-item .news-link { margin-top: 5px; font-size: 11px; }
     .news-empty { padding: 14px; border: 1px dashed #cbd5e1; border-radius: 9px; color: #64748b; font-size: 13px; background: #f8fafc; }
-    @media (max-width: 850px) { .news-layout { grid-template-columns: 1fr; } }
+    @media (max-width: 850px) { .news-layout { grid-template-columns: 1fr; } .news-featured-image { height: clamp(190px, 42vw, 320px); } }
     @media (max-width: 480px) {
-      .news-item { grid-template-columns: 86px minmax(0,1fr); gap: 9px; padding: 9px; }
-      .news-thumb { width: 86px; height: 82px; }
+      .news-secondary { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+      .news-item-image { height: 82px; }
+      .news-featured-image { height: 185px; }
+      .news-featured-content { padding: 11px; }
+      .news-featured h4 { font-size: 15px; }
       .news-panel-heading h3 { font-size: 16px; }
     }
 
@@ -1211,12 +1222,17 @@
       const jumlah = document.getElementById("jumlahBerita");
       if (!wadah || !jumlah) return;
       wadah.innerHTML = "";
+
       const daftar = (berita || []).filter(item => {
         const status = String(nilaiBerita(item, "Status") || "").trim().toLowerCase();
         return !["draft", "nonaktif", "arsip", "tidak", "false"].includes(status);
-      }).sort((a, b) => new Date(nilaiBerita(b, "Tanggal") || 0) - new Date(nilaiBerita(a, "Tanggal") || 0));
-      jumlah.textContent = daftar.length + " berita";
+      }).sort((a, b) => {
+        const tanggalA = new Date(nilaiBerita(a, "Tanggal") || 0).getTime() || 0;
+        const tanggalB = new Date(nilaiBerita(b, "Tanggal") || 0).getTime() || 0;
+        return tanggalB - tanggalA;
+      });
 
+      jumlah.textContent = daftar.length + " berita";
       if (!daftar.length) {
         const kosong = document.createElement("div");
         kosong.className = "news-empty";
@@ -1225,35 +1241,28 @@
         return;
       }
 
-      daftar.slice(0, 8).forEach(item => {
+      function buatIsiBerita(item, utama) {
         const judulTeks = String(nilaiBerita(item, "Judul") || "Informasi K3PLB").trim();
         const ringkasanTeks = String(nilaiBerita(item, "Ringkasan") || "").trim();
         const tanggalTeks = nilaiBerita(item, "Tanggal");
-        const fotoTeks = nilaiBerita(item, "Foto");
         const linkTeks = String(nilaiBerita(item, "Link") || "").trim();
-
-        const kartu = document.createElement("article");
-        kartu.className = "news-item";
-        const urlFoto = urlFotoBerita(fotoTeks);
-        if (urlFoto) {
-          const gambar = document.createElement("img");
-          gambar.className = "news-thumb";
-          gambar.loading = "lazy";
-          gambar.alt = judulTeks;
-          gambar.src = urlFoto;
-          gambar.onerror = function() { this.style.display = "none"; };
-          kartu.appendChild(gambar);
-        }
         const isi = document.createElement("div");
+        isi.className = utama ? "news-featured-content" : "news-item-content";
+
         const judul = document.createElement("h4");
         judul.textContent = judulTeks;
         const tanggal = document.createElement("small");
         tanggal.className = "news-date";
         tanggal.textContent = formatTanggalFile(tanggalTeks);
-        const ringkasan = document.createElement("p");
-        ringkasan.className = "news-summary";
-        ringkasan.textContent = ringkasanTeks;
-        isi.append(judul, tanggal, ringkasan);
+        isi.append(judul, tanggal);
+
+        if (utama && ringkasanTeks) {
+          const ringkasan = document.createElement("p");
+          ringkasan.className = "news-summary";
+          ringkasan.textContent = ringkasanTeks;
+          isi.appendChild(ringkasan);
+        }
+
         if (/^https?:\/\//i.test(linkTeks)) {
           const tautan = document.createElement("a");
           tautan.className = "news-link";
@@ -1263,9 +1272,48 @@
           tautan.textContent = "Baca selengkapnya →";
           isi.appendChild(tautan);
         }
-        kartu.appendChild(isi);
-        wadah.appendChild(kartu);
-      });
+        return isi;
+      }
+
+      // Berita terbaru menjadi headline utama dengan foto berukuran besar.
+      const utama = daftar[0];
+      const kartuUtama = document.createElement("article");
+      kartuUtama.className = "news-featured";
+      const fotoUtama = urlFotoBerita(nilaiBerita(utama, "Foto"));
+      if (fotoUtama) {
+        const gambar = document.createElement("img");
+        gambar.className = "news-featured-image";
+        gambar.loading = "eager";
+        gambar.alt = String(nilaiBerita(utama, "Judul") || "Berita terbaru K3PLB");
+        gambar.src = fotoUtama;
+        gambar.onerror = function() { this.style.display = "none"; };
+        kartuUtama.appendChild(gambar);
+      }
+      kartuUtama.appendChild(buatIsiBerita(utama, true));
+      wadah.appendChild(kartuUtama);
+
+      // Headline lainnya ditampilkan sebagai kartu-kartu ringkas di bawah berita utama.
+      if (daftar.length > 1) {
+        const lainnya = document.createElement("div");
+        lainnya.className = "news-secondary";
+        daftar.slice(1).forEach(item => {
+          const kartu = document.createElement("article");
+          kartu.className = "news-item";
+          const foto = urlFotoBerita(nilaiBerita(item, "Foto"));
+          if (foto) {
+            const gambar = document.createElement("img");
+            gambar.className = "news-item-image";
+            gambar.loading = "lazy";
+            gambar.alt = String(nilaiBerita(item, "Judul") || "Berita K3PLB");
+            gambar.src = foto;
+            gambar.onerror = function() { this.style.display = "none"; };
+            kartu.appendChild(gambar);
+          }
+          kartu.appendChild(buatIsiBerita(item, false));
+          lainnya.appendChild(kartu);
+        });
+        wadah.appendChild(lainnya);
+      }
     }
 
     function tampilkanGaleri(files) {
