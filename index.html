@@ -373,33 +373,68 @@
     .preview-button:hover { background: var(--green); }
     .gallery-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(125px, 1fr));
+      grid-template-columns: minmax(0, 1fr);
       gap: 12px;
-      margin-top: 18px;
+      margin-top: 14px;
     }
-    .gallery-item {
-      border: 1px solid #e2e8f0;
-      border-radius: 10px;
+    .gallery-slider {
+      position: relative;
+      width: 100%;
       overflow: hidden;
+      border: 1px solid #e2e8f0;
+      border-radius: 11px;
       background: #f8fafc;
-      cursor: pointer;
-      text-align: left;
-      padding: 0;
+      box-shadow: 0 2px 7px rgba(15, 23, 42, .06);
     }
-    .gallery-item img {
+    .gallery-slide-button {
       display: block;
       width: 100%;
-      height: 125px;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      cursor: zoom-in;
+    }
+    .gallery-slide-button img {
+      display: block;
+      width: 100%;
+      height: 155px;
       object-fit: cover;
       background: #e2e8f0;
+      transition: opacity .25s ease;
     }
-    .gallery-item span {
-      display: block;
-      padding: 8px;
-      color: var(--blue);
-      font-size: 12px;
-      overflow-wrap: anywhere;
+    .gallery-slider-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 8px;
+      background: #fff;
     }
+    .gallery-arrow {
+      width: 27px;
+      height: 27px;
+      flex: 0 0 27px;
+      border: 0;
+      border-radius: 50%;
+      background: var(--blue2);
+      color: #fff;
+      font-size: 17px;
+      line-height: 1;
+      cursor: pointer;
+    }
+    .gallery-arrow:disabled { opacity: .35; cursor: default; }
+    .gallery-dots { display: flex; align-items: center; justify-content: center; gap: 5px; flex: 1; }
+    .gallery-dot {
+      width: 7px;
+      height: 7px;
+      padding: 0;
+      border: 0;
+      border-radius: 50%;
+      background: #cbd5e1;
+      cursor: pointer;
+    }
+    .gallery-dot.active { width: 17px; border-radius: 8px; background: var(--green); }
+    .gallery-counter { color: #64748b; font-size: 10px; white-space: nowrap; }
     .load-message {
       margin-top: 16px;
       padding: 12px;
@@ -519,9 +554,8 @@
         margin: 2px 0 0;
         min-width: 104px;
       }
-      .gallery-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .gallery-item img { height: auto; aspect-ratio: 4 / 3; min-height: 125px; }
-      .gallery-item span { font-size: 12px; line-height: 1.4; }
+      .gallery-grid { grid-template-columns: minmax(0, 1fr); }
+      .gallery-slide-button img { height: auto; aspect-ratio: 4 / 3; min-height: 125px; }
       .modal { padding: 8px; }
       .modal-content { height: 94vh; }
     }
@@ -671,8 +705,8 @@
       .archive-folder-text strong { font-size: 14px; }
       .file-item { grid-template-columns: 28px minmax(0, 1fr); padding: 11px; }
       .preview-button { min-width: 100px; }
-      .gallery-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
-      .gallery-item img { height: auto; aspect-ratio: 4 / 3; min-height: 125px; }
+      .gallery-grid { grid-template-columns: minmax(0, 1fr); gap: 9px; }
+      .gallery-slide-button img { height: auto; aspect-ratio: 4 / 3; min-height: 125px; }
       .modal { padding: 8px; }
       .modal-content { height: 94vh; }
       .modal-header { padding: 10px; gap: 7px; }
@@ -691,9 +725,8 @@
       .hero h2 { font-size: 29px; }
       .hero-buttons { flex-direction: column; align-items: stretch; }
       .hero-buttons .btn { width: 100%; }
-      .gallery-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-      .gallery-item img { height: auto; aspect-ratio: 4 / 3; min-height: 115px; }
-      .gallery-item span { font-size: 11px; padding: 7px; }
+      .gallery-grid { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+      .gallery-slide-button img { height: auto; aspect-ratio: 4 / 3; min-height: 115px; }
       .modal-header { flex-wrap: wrap; }
       .modal-title { flex: 1 1 100%; }
       .modal-actions { width: 100%; justify-content: flex-end; }
@@ -1385,23 +1418,34 @@
       }
     }
 
+    // Slideshow terpisah untuk setiap bidang pada Dokumentasi Kegiatan.
+    const timerSlideshowBidang = {};
+
     function tampilkanGaleri(files) {
       const wadah = document.getElementById("galeriDokumentasi");
       wadah.innerHTML = "";
+      Object.keys(timerSlideshowBidang).forEach(kunci => {
+        clearInterval(timerSlideshowBidang[kunci]);
+        delete timerSlideshowBidang[kunci];
+      });
 
       const fotoFiles = (files || []).filter(file =>
         (file.mimeType || "").toLowerCase().startsWith("image/")
       );
       const kelompok = kelompokkanFileMenurutBidang(fotoFiles);
 
-      Object.keys(kelompok).forEach(namaBidang => {
+      Object.keys(kelompok).forEach((namaBidang, nomorBidang) => {
         const bagian = document.createElement("div");
         bagian.className = "archive-group";
         bagian.appendChild(buatJudulKelompok(namaBidang));
 
         const galeri = document.createElement("div");
         galeri.className = "gallery-grid";
-        const daftarBidang = kelompok[namaBidang];
+        const daftarBidang = kelompok[namaBidang].slice().sort((a, b) => {
+          const tanggalA = a.tanggal ? new Date(a.tanggal).getTime() : 0;
+          const tanggalB = b.tanggal ? new Date(b.tanggal).getTime() : 0;
+          return (isNaN(tanggalB) ? 0 : tanggalB) - (isNaN(tanggalA) ? 0 : tanggalA);
+        });
 
         if (!daftarBidang.length) {
           const kosong = document.createElement("div");
@@ -1409,26 +1453,91 @@
           kosong.textContent = "Belum ada foto dokumentasi pada bidang layanan ini.";
           galeri.appendChild(kosong);
         } else {
-          daftarBidang.forEach(file => {
-            const tombol = document.createElement("button");
-            tombol.type = "button";
-            tombol.className = "gallery-item";
-            tombol.addEventListener("click", () => bukaPreview(file, "image"));
+          let indeks = 0;
+          const slider = document.createElement("div");
+          slider.className = "gallery-slider";
 
-            const gambar = document.createElement("img");
-            gambar.loading = "lazy";
-            gambar.alt = file.nama || "Dokumentasi Kegiatan";
-            gambar.src = file.thumbnailUrl || ("https://drive.google.com/thumbnail?id=" + encodeURIComponent(file.id) + "&sz=w600");
-            gambar.onerror = () => {
-              gambar.onerror = null;
-              gambar.src = "https://drive.google.com/uc?export=view&id=" + encodeURIComponent(file.id);
+          const tombolFoto = document.createElement("button");
+          tombolFoto.type = "button";
+          tombolFoto.className = "gallery-slide-button";
+          tombolFoto.setAttribute("aria-label", "Klik untuk memperbesar foto dokumentasi " + namaBidang);
+
+          const gambar = document.createElement("img");
+          gambar.loading = "lazy";
+          gambar.alt = "Dokumentasi kegiatan " + namaBidang;
+          tombolFoto.appendChild(gambar);
+
+          const kontrol = document.createElement("div");
+          kontrol.className = "gallery-slider-controls";
+          const kiri = document.createElement("button");
+          kiri.type = "button";
+          kiri.className = "gallery-arrow";
+          kiri.textContent = "‹";
+          kiri.setAttribute("aria-label", "Foto sebelumnya");
+          const titik = document.createElement("div");
+          titik.className = "gallery-dots";
+          const kanan = document.createElement("button");
+          kanan.type = "button";
+          kanan.className = "gallery-arrow";
+          kanan.textContent = "›";
+          kanan.setAttribute("aria-label", "Foto berikutnya");
+          const penghitung = document.createElement("span");
+          penghitung.className = "gallery-counter";
+
+          function tampilkanFotoAktif() {
+            const file = daftarBidang[indeks];
+            gambar.src = file.thumbnailUrl || ("https://drive.google.com/thumbnail?id=" + encodeURIComponent(file.id) + "&sz=w900");
+            gambar.alt = "Dokumentasi kegiatan " + namaBidang + " (" + (indeks + 1) + ")";
+            gambar.onerror = function() {
+              this.onerror = null;
+              if (file.id) this.src = "https://drive.google.com/uc?export=view&id=" + encodeURIComponent(file.id);
             };
+            tombolFoto.onclick = () => bukaPreview(file, "image");
+            penghitung.textContent = (indeks + 1) + "/" + daftarBidang.length;
+            titik.querySelectorAll(".gallery-dot").forEach((dot, i) => dot.classList.toggle("active", i === indeks));
+          }
 
-            const nama = document.createElement("span");
-            nama.textContent = file.nama || "Foto dokumentasi";
-            tombol.append(gambar, nama);
-            galeri.appendChild(tombol);
+          function pindahFoto(arah) {
+            if (daftarBidang.length < 2) return;
+            indeks = (indeks + arah + daftarBidang.length) % daftarBidang.length;
+            tampilkanFotoAktif();
+          }
+
+          daftarBidang.forEach((file, i) => {
+            const dot = document.createElement("button");
+            dot.type = "button";
+            dot.className = "gallery-dot" + (i === 0 ? " active" : "");
+            dot.setAttribute("aria-label", "Tampilkan foto " + (i + 1));
+            dot.addEventListener("click", () => {
+              indeks = i;
+              tampilkanFotoAktif();
+              mulaiSlideshow();
+            });
+            titik.appendChild(dot);
           });
+
+          function mulaiSlideshow() {
+            if (timerSlideshowBidang[nomorBidang]) clearInterval(timerSlideshowBidang[nomorBidang]);
+            if (daftarBidang.length > 1) {
+              timerSlideshowBidang[nomorBidang] = setInterval(() => pindahFoto(1), 5000);
+            }
+          }
+
+          kiri.addEventListener("click", () => { pindahFoto(-1); mulaiSlideshow(); });
+          kanan.addEventListener("click", () => { pindahFoto(1); mulaiSlideshow(); });
+          slider.addEventListener("mouseenter", () => {
+            if (timerSlideshowBidang[nomorBidang]) clearInterval(timerSlideshowBidang[nomorBidang]);
+          });
+          slider.addEventListener("mouseleave", mulaiSlideshow);
+
+          kiri.disabled = daftarBidang.length < 2;
+          kanan.disabled = daftarBidang.length < 2;
+          penghitung.textContent = "1/" + daftarBidang.length;
+          kontrol.append(kiri, titik, penghitung, kanan);
+          slider.append(tombolFoto, kontrol);
+          galeri.appendChild(slider);
+          tampilkanFotoAktif();
+          mulaiSlideshow();
         }
 
         bagian.appendChild(galeri);
