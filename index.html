@@ -165,20 +165,35 @@
       font-weight: 700;
     }
     #profil .about-text {
+      position: relative;
       max-width: 920px;
-      padding: 24px 28px;
-      border: 1px solid #cfe2f4;
-      border-left: 6px solid #15966b;
-      border-radius: 16px;
-      background: #ffffff;
-      box-shadow: 0 8px 24px rgba(18, 54, 80, .07);
-      text-align: left;
-      font-size: 16px;
+      margin: 0 auto;
+      padding: 30px 42px;
+      border: 1px solid #d5e7f3;
+      border-top: 5px solid #15966b;
+      border-radius: 18px;
+      background: linear-gradient(145deg, #ffffff 0%, #f8fcff 100%);
+      box-shadow: 0 12px 30px rgba(18, 54, 80, .09);
+      text-align: center;
+      font-size: 17px;
+      line-height: 1.85;
+      color: #334e65;
+    }
+    #profil .about-text p {
+      max-width: 790px;
+      margin-left: auto;
+      margin-right: auto;
     }
     #profil .about-text p + p {
-      margin-top: 14px;
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid #e3edf4;
       color: #52677b;
-      font-size: 14px;
+      font-size: 15.5px;
+    }
+    @media (max-width: 560px) {
+      #profil .about-text { padding: 23px 19px; font-size: 15.5px; line-height: 1.75; }
+      #profil .about-text p + p { font-size: 14.5px; }
     }
 
     .hero-content {
