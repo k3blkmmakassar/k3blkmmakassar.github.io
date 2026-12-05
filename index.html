@@ -1133,6 +1133,18 @@
       return judul;
     }
 
+    // Aturan klasifikasi file dipakai bersama oleh Dashboard dan modul terkait
+    // agar angka ringkasan selalu sejalan dengan data yang ditampilkan.
+    function isFilePdf(file) {
+      return (file.mimeType || "").toLowerCase() === "application/pdf" ||
+        (file.nama || "").toLowerCase().endsWith(".pdf");
+    }
+
+    function isFotoDokumentasi(file) {
+      return (file.mimeType || "").toLowerCase().startsWith("image/") ||
+        Boolean(file.foto) || Boolean(file.thumbnailUrl);
+    }
+
     // Data arsip disimpan agar pencarian dan filter tidak perlu memanggil ulang Web Service.
     let arsipLaporanAsli = [];
 
@@ -1170,10 +1182,7 @@
     let bidangLaporanAktif = "";
 
     function tampilkanDaftarLaporan(files) {
-      arsipLaporanAsli = (files || []).filter(file =>
-        (file.mimeType || "").toLowerCase() === "application/pdf" ||
-        (file.nama || "").toLowerCase().endsWith(".pdf")
-      );
+      arsipLaporanAsli = (files || []).filter(isFilePdf);
       siapkanFilterLaporan(arsipLaporanAsli);
       tampilkanFolderLaporan();
     }
@@ -1309,9 +1318,8 @@
       const tombolKanan = document.getElementById("fotoBerikutnya");
       if (!wadah || !indikator) return;
 
-      daftarFotoSlide = (files || []).filter(file =>
-        (file.mimeType || "").toLowerCase().startsWith("image/") || file.foto || file.thumbnailUrl
-      ).slice().sort((a, b) => new Date(b.tanggal || 0) - new Date(a.tanggal || 0)).slice(0, 20);
+      daftarFotoSlide = (files || []).filter(isFotoDokumentasi)
+        .slice().sort((a, b) => new Date(b.tanggal || 0) - new Date(a.tanggal || 0)).slice(0, 20);
       indeksFotoSlide = 0;
       wadah.innerHTML = "";
       indikator.innerHTML = "";
@@ -1389,13 +1397,8 @@
     }
 
     function perbaruiDashboard(data) {
-      const laporan = (data.laporan || []).filter(file =>
-        (file.mimeType || "").toLowerCase() === "application/pdf" ||
-        (file.nama || "").toLowerCase().endsWith(".pdf")
-      );
-      const foto = (data.dokumentasi || []).filter(file =>
-        (file.mimeType || "").toLowerCase().startsWith("image/")
-      );
+      const laporan = (data.laporan || []).filter(isFilePdf);
+      const foto = (data.dokumentasi || []).filter(isFotoDokumentasi);
       const isi = [
         ["statJumlahLaporan", laporan.length],
         ["statJumlahFoto", foto.length],
@@ -1518,9 +1521,7 @@
         delete timerSlideshowBidang[kunci];
       });
 
-      const fotoFiles = (files || []).filter(file =>
-        (file.mimeType || "").toLowerCase().startsWith("image/")
-      );
+      const fotoFiles = (files || []).filter(isFotoDokumentasi);
       const kelompok = kelompokkanFileMenurutBidang(fotoFiles);
 
       Object.keys(kelompok).forEach((namaBidang, nomorBidang) => {
