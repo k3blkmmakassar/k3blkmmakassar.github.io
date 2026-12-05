@@ -106,27 +106,39 @@
     .dashboard-stat {
       position: relative;
       overflow: hidden;
-      background: #fff;
-      border: 1px solid #dce6ef;
-      border-top: 4px solid var(--stat-accent, #1d6092);
+      background: var(--stat-bg, #fff);
+      border: 1px solid var(--stat-border, #dce6ef);
+      border-top: 5px solid var(--stat-accent, #1d6092);
       border-radius: 17px;
       padding: 20px;
-      box-shadow: 0 6px 20px rgba(18,54,80,.07);
+      box-shadow: 0 7px 20px rgba(18,54,80,.10);
       min-width: 0;
-      transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease;
+      transition: transform .22s ease, box-shadow .22s ease, filter .22s ease;
+    }
+    .dashboard-stat::after {
+      content: "";
+      position: absolute;
+      width: 105px;
+      height: 105px;
+      right: -38px;
+      bottom: -48px;
+      border-radius: 50%;
+      background: var(--stat-glow, rgba(255,255,255,.25));
+      pointer-events: none;
     }
     .dashboard-stat:hover {
-      transform: translateY(-4px);
-      box-shadow: 0 12px 26px rgba(18,54,80,.12);
+      transform: translateY(-5px);
+      box-shadow: 0 14px 28px rgba(18,54,80,.17);
+      filter: saturate(1.08);
     }
-    .dashboard-stat:nth-child(1) { --stat-accent:#3787d6; background:linear-gradient(145deg,#ffffff 0%,#eef6ff 100%); border-color:#d7e8fb; }
-    .dashboard-stat:nth-child(2) { --stat-accent:#20a477; background:linear-gradient(145deg,#ffffff 0%,#edfbf5 100%); border-color:#d5f0e4; }
-    .dashboard-stat:nth-child(3) { --stat-accent:#e5a52e; background:linear-gradient(145deg,#ffffff 0%,#fff8e9 100%); border-color:#f5e7c8; }
-    .dashboard-stat:nth-child(4) { --stat-accent:#8b70cf; background:linear-gradient(145deg,#ffffff 0%,#f5f1ff 100%); border-color:#e6def8; }
-    .dashboard-stat-top { display:flex; align-items:center; justify-content:space-between; gap:10px; color:#334b61; font-weight:600; }
-    .dashboard-stat-icon { width:42px; height:42px; display:grid; place-items:center; border-radius:13px; background:color-mix(in srgb, var(--stat-accent, #1d6092) 13%, white); font-size:22px; box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--stat-accent, #1d6092) 12%, transparent); }
-    .dashboard-stat strong { display:block; color:var(--stat-accent, var(--blue)); font-size:30px; line-height:1.2; margin-top:14px; }
-    .dashboard-stat span:last-child { display:block; color:#64748b; font-size:13px; margin-top:4px; }
+    .dashboard-stat:nth-child(1) { --stat-accent:#1769c2; --stat-bg:linear-gradient(145deg,#e4f1ff 0%,#c9e2ff 100%); --stat-border:#9fc8f3; --stat-glow:rgba(255,255,255,.38); }
+    .dashboard-stat:nth-child(2) { --stat-accent:#087b55; --stat-bg:linear-gradient(145deg,#dcf8e9 0%,#b8efd2 100%); --stat-border:#8bd9b2; --stat-glow:rgba(255,255,255,.42); }
+    .dashboard-stat:nth-child(3) { --stat-accent:#a96500; --stat-bg:linear-gradient(145deg,#fff1c9 0%,#ffdfa0 100%); --stat-border:#efc56b; --stat-glow:rgba(255,255,255,.40); }
+    .dashboard-stat:nth-child(4) { --stat-accent:#6842b5; --stat-bg:linear-gradient(145deg,#eee4ff 0%,#d9c8ff 100%); --stat-border:#bba3ee; --stat-glow:rgba(255,255,255,.40); }
+    .dashboard-stat-top { display:flex; align-items:center; justify-content:space-between; gap:10px; color:#203b55; font-weight:700; }
+    .dashboard-stat-icon { width:42px; height:42px; display:grid; place-items:center; border-radius:13px; background:rgba(255,255,255,.58); font-size:22px; box-shadow:inset 0 0 0 1px rgba(255,255,255,.72); }
+    .dashboard-stat strong { display:block; color:var(--stat-accent, var(--blue)); font-size:32px; line-height:1.2; margin-top:14px; }
+    .dashboard-stat span:last-child { display:block; color:#40566b; font-size:13px; margin-top:4px; }
     .dashboard-shortcuts { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; margin-top:18px; }
     .dashboard-shortcut { display:flex; align-items:center; gap:12px; padding:14px 16px; border-radius:12px; background:#fff; border:1px solid #e2eaf1; color:var(--blue); text-decoration:none; font-weight:bold; transition:.2s ease; }
     .dashboard-shortcut:hover { border-color:var(--green); transform:translateY(-2px); }
