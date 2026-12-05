@@ -482,6 +482,83 @@
       .modal-content { height: 94vh; }
     }
 
+
+    .news-section { background: var(--light); }
+    .news-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(300px, .85fr);
+      gap: 22px;
+      align-items: stretch;
+    }
+    .news-photo-panel, .news-list-panel { min-width: 0; }
+    .news-panel-heading {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .news-panel-heading h3 { color: var(--blue); font-size: 18px; margin-bottom: 4px; }
+    .news-panel-heading p { color: #64748b; font-size: 13px; }
+    .live-dot { width: 10px; height: 10px; border-radius: 50%; background: #16a36f; margin-top: 7px; box-shadow: 0 0 0 5px #16a36f20; flex: 0 0 auto; }
+    .photo-slider {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      overflow: hidden;
+      border-radius: 13px;
+      background: #e2e8f0;
+    }
+    .photo-slide {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0;
+      transition: opacity .8s ease;
+      cursor: zoom-in;
+    }
+    .photo-slide.active { opacity: 1; }
+    .photo-slide-title {
+      position: absolute;
+      left: 0; right: 0; bottom: 0;
+      padding: 35px 16px 13px;
+      color: #fff;
+      font-size: 13px;
+      font-weight: bold;
+      background: linear-gradient(transparent, rgba(4, 20, 36, .78));
+      pointer-events: none;
+      overflow-wrap: anywhere;
+    }
+    .slider-controls { display: flex; align-items: center; justify-content: center; gap: 15px; margin-top: 13px; }
+    .slider-button {
+      width: 34px; height: 34px; border: 0; border-radius: 50%;
+      background: var(--blue); color: white; font-size: 23px; line-height: 1;
+      cursor: pointer;
+    }
+    .slider-button:hover { background: var(--green); }
+    .slider-indicators { display: flex; align-items: center; justify-content: center; gap: 7px; }
+    .slider-indicator { width: 8px; height: 8px; border: 0; border-radius: 50%; background: #cbd5e1; padding: 0; cursor: pointer; }
+    .slider-indicator.active { width: 20px; border-radius: 8px; background: var(--green); }
+    .slider-caption { margin-top: 9px; color: #64748b; font-size: 11px; text-align: center; }
+    .news-count { flex: 0 0 auto; color: #64748b; font-size: 11px; }
+    .news-list { display: grid; gap: 12px; }
+    .news-item { display: grid; grid-template-columns: 104px minmax(0,1fr); gap: 12px; padding: 11px; border: 1px solid #e2e8f0; border-radius: 11px; background: #f8fafc; }
+    .news-thumb { width: 104px; height: 92px; object-fit: cover; border-radius: 8px; background: #e2e8f0; }
+    .news-item h4 { color: var(--blue); font-size: 14px; line-height: 1.4; margin-bottom: 4px; }
+    .news-date { color: #64748b; font-size: 11px; display: block; margin-bottom: 5px; }
+    .news-summary { color: #475569; font-size: 12px; line-height: 1.5; }
+    .news-link { display: inline-block; margin-top: 7px; color: var(--blue2); font-size: 12px; font-weight: bold; text-decoration: none; }
+    .news-link:hover { color: var(--green); text-decoration: underline; }
+    .news-empty { padding: 14px; border: 1px dashed #cbd5e1; border-radius: 9px; color: #64748b; font-size: 13px; background: #f8fafc; }
+    @media (max-width: 850px) { .news-layout { grid-template-columns: 1fr; } }
+    @media (max-width: 480px) {
+      .news-item { grid-template-columns: 86px minmax(0,1fr); gap: 9px; padding: 9px; }
+      .news-thumb { width: 86px; height: 82px; }
+      .news-panel-heading h3 { font-size: 16px; }
+    }
+
     .contact {
       background: white;
       text-align: center;
@@ -581,7 +658,7 @@
     <nav>
       <a href="#beranda">Beranda</a>
       <a href="#profil">Profil</a>
-      <a href="#layanan">Layanan</a>
+      <a href="#berita">Berita &amp; Informasi</a>
       <a href="#aplikasi">Aplikasi</a>
       <a href="#laporan">Laporan</a>
       <a href="#kontak">Kontak</a>
@@ -603,8 +680,8 @@
         </p>
 
         <div class="hero-buttons">
-          <a href="#layanan" class="btn btn-green">
-            Lihat Layanan
+          <a href="#berita" class="btn btn-green">
+            Berita &amp; Informasi
           </a>
 
           <a href="#aplikasi" class="btn btn-white">
@@ -640,56 +717,48 @@
       </div>
     </section>
 
-    <section id="layanan">
+
+    <section id="berita" class="news-section">
       <div class="container">
         <div class="section-title">
-          <h2>Bidang Layanan</h2>
-          <p>Ruang lingkup kegiatan Instalasi K3PLB</p>
+          <h2>Berita dan Informasi K3PLB</h2>
+          <p>Dokumentasi kegiatan dan informasi terbaru BALAI LABKESMAS MAKASSAR</p>
         </div>
 
-        <div class="cards">
+        <div class="news-layout">
+          <div class="news-photo-panel card">
+            <div class="news-panel-heading">
+              <div>
+                <h3>Galeri Dokumentasi Kegiatan</h3>
+                <p>Foto kegiatan kantor BLKM Makassar dan Instalasi K3PLB</p>
+              </div>
+              <span class="live-dot" aria-label="Galeri aktif"></span>
+            </div>
+            <div id="slideDokumentasi" class="photo-slider" aria-live="polite">
+              <div class="load-message">Memuat foto dokumentasi kegiatan...</div>
+            </div>
+            <div class="slider-controls">
+              <button type="button" id="fotoSebelumnya" class="slider-button" aria-label="Foto sebelumnya">‹</button>
+              <div id="indikatorFoto" class="slider-indicators" aria-label="Posisi foto"></div>
+              <button type="button" id="fotoBerikutnya" class="slider-button" aria-label="Foto berikutnya">›</button>
+            </div>
+            <p class="slider-caption">Foto berganti otomatis. Klik foto untuk melihat ukuran lebih besar.</p>
+          </div>
 
-    <!-- LAYANAN PEMANTAUAN K3PLB -->
-    <div class="card">
-        <div class="icon">🦺</div>
-        <h3>Pemantauan K3PLB</h3>
-        <p>
-            Pemantauan Keselamatan dan Kesehatan Kerja,
-            penggunaan APD, APAR, Kotak P3K,
-            Safety Shower, Eye Wash, Spill Kit,
-            kesiapsiagaan darurat, serta pengelolaan
-            limbah laboratorium.
-        </p>
-    </div>
-
-    <!-- LAYANAN BIOREPOSITORI -->
-    <div class="card">
-        <div class="icon">🧬</div>
-        <h3>Pengelolaan Biorepositori</h3>
-        <p>
-            Pengelolaan registrasi spesimen,
-            penyimpanan, pemanfaatan, pemantauan
-            kondisi penyimpanan, dan dokumentasi
-            spesimen Biorepositori.
-        </p>
-    </div>
-
-    <!-- LAYANAN PENGELOLAAN LINGKUNGAN -->
-    <div class="card">
-        <div class="icon">🌿</div>
-        <h3>Pengelolaan Lingkungan</h3>
-        <p>
-            Pengelolaan dokumen Rintek, UKL-UPL,
-            pemantauan kualitas lingkungan, serta
-            pengelolaan dan pemusnahan limbah
-            laboratorium sesuai ketentuan.
-        </p>
-    </div>
-
-</div>
-          
+          <div class="news-list-panel card">
+            <div class="news-panel-heading">
+              <div>
+                <h3>Berita dan Informasi Terbaru</h3>
+                <p>Informasi yang dikelola melalui spreadsheet berita</p>
+              </div>
+              <span class="news-count" id="jumlahBerita">Memuat...</span>
+            </div>
+            <div id="daftarBerita" class="news-list">
+              <div class="load-message">Menghubungkan ke berita dan informasi...</div>
+            </div>
+          </div>
         </div>
-    
+      </div>
     </section>
 
     <section id="aplikasi" class="about">
@@ -1023,6 +1092,182 @@
     document.getElementById("filterBidangLaporan").addEventListener("change", renderFilterLaporan);
     document.getElementById("filterTahunLaporan").addEventListener("change", renderFilterLaporan);
 
+    // GALERI FOTO BERGANTIAN DARI FOLDER DOKUMENTASI GOOGLE DRIVE
+    let daftarFotoSlide = [];
+    let indeksFotoSlide = 0;
+    let timerFotoSlide = null;
+
+    function urlFotoDokumentasi(file) {
+      if (file.thumbnailUrl) return file.thumbnailUrl;
+      if (file.id) return "https://drive.google.com/thumbnail?id=" + encodeURIComponent(file.id) + "&sz=w1200";
+      return file.foto || file.url || "";
+    }
+
+    function tampilkanSlideFoto() {
+      const wadah = document.getElementById("slideDokumentasi");
+      const indikator = document.getElementById("indikatorFoto");
+      if (!wadah || !indikator || !daftarFotoSlide.length) return;
+      wadah.querySelectorAll(".photo-slide").forEach((gambar, i) => gambar.classList.toggle("active", i === indeksFotoSlide));
+      wadah.querySelectorAll(".photo-slide-title").forEach((judul, i) => judul.style.display = i === indeksFotoSlide ? "block" : "none");
+      indikator.querySelectorAll(".slider-indicator").forEach((tombol, i) => {
+        tombol.classList.toggle("active", i === indeksFotoSlide);
+        tombol.setAttribute("aria-current", i === indeksFotoSlide ? "true" : "false");
+      });
+    }
+
+    function pindahSlideFoto(arah) {
+      if (!daftarFotoSlide.length) return;
+      indeksFotoSlide = (indeksFotoSlide + arah + daftarFotoSlide.length) % daftarFotoSlide.length;
+      tampilkanSlideFoto();
+      mulaiTimerFotoSlide();
+    }
+
+    function mulaiTimerFotoSlide() {
+      if (timerFotoSlide) clearInterval(timerFotoSlide);
+      if (daftarFotoSlide.length > 1) timerFotoSlide = setInterval(() => pindahSlideFoto(1), 5000);
+    }
+
+    function tampilkanSlideDokumentasi(files) {
+      const wadah = document.getElementById("slideDokumentasi");
+      const indikator = document.getElementById("indikatorFoto");
+      const tombolKiri = document.getElementById("fotoSebelumnya");
+      const tombolKanan = document.getElementById("fotoBerikutnya");
+      if (!wadah || !indikator) return;
+
+      daftarFotoSlide = (files || []).filter(file =>
+        (file.mimeType || "").toLowerCase().startsWith("image/") || file.foto || file.thumbnailUrl
+      ).slice().sort((a, b) => new Date(b.tanggal || 0) - new Date(a.tanggal || 0)).slice(0, 20);
+      indeksFotoSlide = 0;
+      wadah.innerHTML = "";
+      indikator.innerHTML = "";
+      if (timerFotoSlide) clearInterval(timerFotoSlide);
+
+      if (!daftarFotoSlide.length) {
+        wadah.innerHTML = '<div class="load-message">Belum ada foto dokumentasi yang dapat ditampilkan.</div>';
+        if (tombolKiri) tombolKiri.disabled = true;
+        if (tombolKanan) tombolKanan.disabled = true;
+        return;
+      }
+
+      daftarFotoSlide.forEach((file, i) => {
+        const gambar = document.createElement("img");
+        gambar.className = "photo-slide" + (i === 0 ? " active" : "");
+        gambar.src = urlFotoDokumentasi(file);
+        gambar.alt = file.nama || "Dokumentasi kegiatan BLKM Makassar";
+        gambar.loading = i === 0 ? "eager" : "lazy";
+        gambar.addEventListener("click", () => bukaPreview(file, "image"));
+        gambar.onerror = function() {
+          this.onerror = null;
+          if (file.id) this.src = "https://drive.google.com/uc?export=view&id=" + encodeURIComponent(file.id);
+        };
+        wadah.appendChild(gambar);
+
+        const judul = document.createElement("div");
+        judul.className = "photo-slide-title";
+        judul.textContent = file.nama || "Dokumentasi Kegiatan";
+        judul.style.display = i === 0 ? "block" : "none";
+        wadah.appendChild(judul);
+
+        const titik = document.createElement("button");
+        titik.type = "button";
+        titik.className = "slider-indicator" + (i === 0 ? " active" : "");
+        titik.setAttribute("aria-label", "Tampilkan foto " + (i + 1));
+        titik.addEventListener("click", () => {
+          indeksFotoSlide = i;
+          tampilkanSlideFoto();
+          mulaiTimerFotoSlide();
+        });
+        indikator.appendChild(titik);
+      });
+
+      if (tombolKiri) tombolKiri.disabled = daftarFotoSlide.length < 2;
+      if (tombolKanan) tombolKanan.disabled = daftarFotoSlide.length < 2;
+      tampilkanSlideFoto();
+      mulaiTimerFotoSlide();
+    }
+
+    document.getElementById("fotoSebelumnya").addEventListener("click", () => pindahSlideFoto(-1));
+    document.getElementById("fotoBerikutnya").addEventListener("click", () => pindahSlideFoto(1));
+    document.getElementById("slideDokumentasi").addEventListener("mouseenter", () => { if (timerFotoSlide) clearInterval(timerFotoSlide); });
+    document.getElementById("slideDokumentasi").addEventListener("mouseleave", mulaiTimerFotoSlide);
+
+    // BERITA DARI SPREADSHEET: Tanggal, Judul, Ringkasan, Foto, Link, Status.
+    function nilaiBerita(item, nama) {
+      const kunci = Object.keys(item || {}).find(k => k.toLowerCase() === nama.toLowerCase());
+      return kunci ? item[kunci] : "";
+    }
+
+    function urlFotoBerita(nilai) {
+      const teks = String(nilai || "").trim();
+      if (!teks) return "";
+      const id = teks.match(/[-\w]{25,}/);
+      if (teks.includes("drive.google.com") && id) return "https://drive.google.com/thumbnail?id=" + id[0] + "&sz=w600";
+      if (/^[\w-]{25,}$/.test(teks)) return "https://drive.google.com/thumbnail?id=" + teks + "&sz=w600";
+      return teks;
+    }
+
+    function tampilkanBerita(berita) {
+      const wadah = document.getElementById("daftarBerita");
+      const jumlah = document.getElementById("jumlahBerita");
+      if (!wadah || !jumlah) return;
+      wadah.innerHTML = "";
+      const daftar = (berita || []).filter(item => {
+        const status = String(nilaiBerita(item, "Status") || "").trim().toLowerCase();
+        return !["draft", "nonaktif", "arsip", "tidak", "false"].includes(status);
+      }).sort((a, b) => new Date(nilaiBerita(b, "Tanggal") || 0) - new Date(nilaiBerita(a, "Tanggal") || 0));
+      jumlah.textContent = daftar.length + " berita";
+
+      if (!daftar.length) {
+        const kosong = document.createElement("div");
+        kosong.className = "news-empty";
+        kosong.textContent = "Belum ada berita yang dipublikasikan. Tambahkan berita melalui spreadsheet BERITA DAN INFORMASI K3PLB.";
+        wadah.appendChild(kosong);
+        return;
+      }
+
+      daftar.slice(0, 8).forEach(item => {
+        const judulTeks = String(nilaiBerita(item, "Judul") || "Informasi K3PLB").trim();
+        const ringkasanTeks = String(nilaiBerita(item, "Ringkasan") || "").trim();
+        const tanggalTeks = nilaiBerita(item, "Tanggal");
+        const fotoTeks = nilaiBerita(item, "Foto");
+        const linkTeks = String(nilaiBerita(item, "Link") || "").trim();
+
+        const kartu = document.createElement("article");
+        kartu.className = "news-item";
+        const urlFoto = urlFotoBerita(fotoTeks);
+        if (urlFoto) {
+          const gambar = document.createElement("img");
+          gambar.className = "news-thumb";
+          gambar.loading = "lazy";
+          gambar.alt = judulTeks;
+          gambar.src = urlFoto;
+          gambar.onerror = function() { this.style.display = "none"; };
+          kartu.appendChild(gambar);
+        }
+        const isi = document.createElement("div");
+        const judul = document.createElement("h4");
+        judul.textContent = judulTeks;
+        const tanggal = document.createElement("small");
+        tanggal.className = "news-date";
+        tanggal.textContent = formatTanggalFile(tanggalTeks);
+        const ringkasan = document.createElement("p");
+        ringkasan.className = "news-summary";
+        ringkasan.textContent = ringkasanTeks;
+        isi.append(judul, tanggal, ringkasan);
+        if (/^https?:\/\//i.test(linkTeks)) {
+          const tautan = document.createElement("a");
+          tautan.className = "news-link";
+          tautan.href = linkTeks;
+          tautan.target = "_blank";
+          tautan.rel = "noopener noreferrer";
+          tautan.textContent = "Baca selengkapnya →";
+          isi.appendChild(tautan);
+        }
+        kartu.appendChild(isi);
+        wadah.appendChild(kartu);
+      });
+    }
+
     function tampilkanGaleri(files) {
       const wadah = document.getElementById("galeriDokumentasi");
       wadah.innerHTML = "";
@@ -1151,6 +1396,8 @@ document.addEventListener("keydown", function(event) {
         delete window[callbackName];
         tampilkanPesan("daftarLaporan", "Arsip belum dapat dimuat. Periksa koneksi atau deployment Web Service.", true);
         tampilkanPesan("galeriDokumentasi", "Dokumentasi belum dapat dimuat. Silakan muat ulang halaman.", true);
+        tampilkanPesan("slideDokumentasi", "Foto dokumentasi belum dapat dimuat.", true);
+        tampilkanPesan("daftarBerita", "Berita belum dapat dimuat. Periksa koneksi Web Service.", true);
       }, 20000);
 
       window[callbackName] = function(data) {
@@ -1164,11 +1411,15 @@ document.addEventListener("keydown", function(event) {
           const pesan = data && data.pesan ? data.pesan : "Respons Web Service tidak sesuai.";
           tampilkanPesan("daftarLaporan", "Gagal memuat laporan: " + pesan, true);
           tampilkanPesan("galeriDokumentasi", "Gagal memuat dokumentasi: " + pesan, true);
+          tampilkanPesan("slideDokumentasi", "Gagal memuat foto dokumentasi: " + pesan, true);
+          tampilkanPesan("daftarBerita", "Gagal memuat berita: " + pesan, true);
           return;
         }
 
         tampilkanDaftarLaporan(data.laporan || []);
         tampilkanGaleri(data.dokumentasi || []);
+        tampilkanSlideDokumentasi(data.dokumentasi || []);
+        tampilkanBerita(data.berita || []);
       };
 
       script.onerror = function() {
@@ -1178,6 +1429,8 @@ document.addEventListener("keydown", function(event) {
         delete window[callbackName];
         tampilkanPesan("daftarLaporan", "Tidak dapat menghubungi Web Service. Periksa URL deployment.", true);
         tampilkanPesan("galeriDokumentasi", "Tidak dapat menghubungi Web Service. Periksa URL deployment.", true);
+        tampilkanPesan("slideDokumentasi", "Tidak dapat menghubungi Web Service.", true);
+        tampilkanPesan("daftarBerita", "Tidak dapat menghubungi Web Service.", true);
       };
 
       script.src = URL_WEB_SERVICE_K3PLB + "?callback=" + callbackName + "&_=" + Date.now();
