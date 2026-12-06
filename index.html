@@ -228,6 +228,63 @@
       flex-wrap: wrap;
     }
 
+
+
+    /* Running text informasi dan kampanye K3PLB */
+    .campaign-ticker {
+      width: 100%;
+      overflow: hidden;
+      background: linear-gradient(90deg, #087b62 0%, #11966f 50%, #087b62 100%);
+      color: #ffffff;
+      min-height: 56px;
+      display: flex;
+      align-items: center;
+      box-shadow: 0 4px 12px rgba(8, 65, 56, .14);
+    }
+    .campaign-ticker-track {
+      display: flex;
+      align-items: center;
+      width: max-content;
+      white-space: nowrap;
+      animation: k3plbTicker 75s linear infinite;
+      will-change: transform;
+    }
+    .campaign-ticker:hover .campaign-ticker-track,
+    .campaign-ticker:focus-within .campaign-ticker-track {
+      animation-play-state: paused;
+    }
+    .campaign-ticker-group {
+      display: flex;
+      align-items: center;
+      flex: 0 0 auto;
+    }
+    .campaign-ticker-message {
+      display: inline-flex;
+      align-items: center;
+      padding: 0 30px;
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: .1px;
+    }
+    .campaign-ticker-separator {
+      color: #c8ffe8;
+      font-size: 19px;
+      line-height: 1;
+    }
+    @keyframes k3plbTicker {
+      from { transform: translateX(0); }
+      to { transform: translateX(-50%); }
+    }
+    @media (max-width: 600px) {
+      .campaign-ticker { min-height: 50px; }
+      .campaign-ticker-message { padding: 0 20px; font-size: 13px; }
+      .campaign-ticker-track { animation-duration: 65s; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .campaign-ticker-track { animation: none; }
+      .campaign-ticker { overflow-x: auto; }
+    }
+
     .btn {
       display: inline-block;
       padding: 13px 22px;
@@ -870,18 +927,34 @@
           Biorepositori.
         </p>
 
-        <div class="hero-buttons">
-          <a href="#berita" class="btn btn-green">
-            Berita &amp; Informasi
-          </a>
 
-          <a href="#aplikasi" class="btn btn-white">
-            Aplikasi K3PLB
-          </a>
-        </div>
       </div>
     </section>
 
+    <div class="campaign-ticker" aria-label="Informasi dan pesan kampanye Instalasi K3PLB">
+      <div class="campaign-ticker-track">
+        <div class="campaign-ticker-group">
+          <span class="campaign-ticker-message">Utamakan keselamatan dan kesehatan kerja; kenali bahaya serta kendalikan risiko sebelum bekerja.</span><span class="campaign-ticker-separator" aria-hidden="true">◆</span>
+          <span class="campaign-ticker-message">Gunakan alat pelindung diri sesuai potensi bahaya dan prosedur keselamatan laboratorium.</span><span class="campaign-ticker-separator" aria-hidden="true">◆</span>
+          <span class="campaign-ticker-message">Bangun budaya kerja berintegritas: tolak gratifikasi, hindari konflik kepentingan, dan cegah korupsi.</span><span class="campaign-ticker-separator" aria-hidden="true">◆</span>
+          <span class="campaign-ticker-message">Pilah dan kelola limbah laboratorium sesuai jenis, karakteristik, dan ketentuan yang berlaku.</span><span class="campaign-ticker-separator" aria-hidden="true">◆</span>
+          <span class="campaign-ticker-message">Jaga kualitas lingkungan melalui pemantauan air, udara, dan pengelolaan limbah yang bertanggung jawab.</span><span class="campaign-ticker-separator" aria-hidden="true">◆</span>
+          <span class="campaign-ticker-message">Cegah kecelakaan kerja dengan menjaga area kerja tetap aman, bersih, dan tertib.</span><span class="campaign-ticker-separator" aria-hidden="true">◆</span>
+          <span class="campaign-ticker-message">Jaga mutu, keamanan, dan ketertelusuran spesimen dalam pengelolaan Biorepositori.</span><span class="campaign-ticker-separator" aria-hidden="true">◆</span>
+          <span class="campaign-ticker-message">Integritas, disiplin, dan tanggung jawab merupakan bagian dari budaya pelayanan bermutu.</span><span class="campaign-ticker-separator" aria-hidden="true">◆</span>
+        </div>
+        <div class="campaign-ticker-group" aria-hidden="true">
+          <span class="campaign-ticker-message">Utamakan keselamatan dan kesehatan kerja; kenali bahaya serta kendalikan risiko sebelum bekerja.</span><span class="campaign-ticker-separator">◆</span>
+          <span class="campaign-ticker-message">Gunakan alat pelindung diri sesuai potensi bahaya dan prosedur keselamatan laboratorium.</span><span class="campaign-ticker-separator">◆</span>
+          <span class="campaign-ticker-message">Bangun budaya kerja berintegritas: tolak gratifikasi, hindari konflik kepentingan, dan cegah korupsi.</span><span class="campaign-ticker-separator">◆</span>
+          <span class="campaign-ticker-message">Pilah dan kelola limbah laboratorium sesuai jenis, karakteristik, dan ketentuan yang berlaku.</span><span class="campaign-ticker-separator">◆</span>
+          <span class="campaign-ticker-message">Jaga kualitas lingkungan melalui pemantauan air, udara, dan pengelolaan limbah yang bertanggung jawab.</span><span class="campaign-ticker-separator">◆</span>
+          <span class="campaign-ticker-message">Cegah kecelakaan kerja dengan menjaga area kerja tetap aman, bersih, dan tertib.</span><span class="campaign-ticker-separator">◆</span>
+          <span class="campaign-ticker-message">Jaga mutu, keamanan, dan ketertelusuran spesimen dalam pengelolaan Biorepositori.</span><span class="campaign-ticker-separator">◆</span>
+          <span class="campaign-ticker-message">Integritas, disiplin, dan tanggung jawab merupakan bagian dari budaya pelayanan bermutu.</span><span class="campaign-ticker-separator">◆</span>
+        </div>
+      </div>
+    </div>
 
     <section class="about" id="profil">
       <div class="container">
@@ -892,8 +965,12 @@
 
         <div class="about-text">
           <p>
-           Instalasi Keselamatan dan Kesehatan Kerja, Pengelolaan Limbah dan Biorepositori (K3PLB) merupakan bagian dari BALAI LABKESMAS MAKASSAR yang mendukung penyelenggaraan kegiatan laboratorium agar terlaksana secara aman, tertib, efektif, dan berwawasan lingkungan. 
-           Dalam menjalankan tugas dan fungsinya, Instalasi K3PLB berperan dalam pelaksanaan pemantauan keselamatan dan kesehatan kerja, pengelolaan lingkungan, serta pengelolaan biorepositori.
+            Instalasi Keselamatan dan Kesehatan Kerja,
+            Pengelolaan Limbah dan Biorepositori
+            BALAI LABKESMAS MAKASSAR mendukung
+            pelaksanaan keselamatan dan kesehatan kerja,
+            pengelolaan limbah laboratorium, serta
+            pengelolaan biorepositori.
           </p>
           <br>
           <p>
