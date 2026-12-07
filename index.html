@@ -992,6 +992,124 @@
       .education-filter { padding: 8px 13px; font-size: 12px; }
     }
 
+
+    /* Pusat Edukasi: pemilih tema dan satu kartu slideshow */
+    .education-section {
+      background: linear-gradient(180deg, #f0f8f5 0%, #ffffff 100%);
+      padding-top: 42px;
+      padding-bottom: 45px;
+    }
+    .education-section .section-title { margin-bottom: 20px; }
+    .education-section .section-title h2 {
+      font-size: clamp(23px, 2.8vw, 30px);
+      margin-bottom: 5px;
+    }
+    .education-section .section-title p { font-size: 14px; }
+    .education-slide-controls {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      margin: 0 auto 17px;
+    }
+    .education-slide-controls label {
+      color: #176044;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .education-slide-controls select {
+      width: min(360px, 100%);
+      padding: 11px 38px 11px 13px;
+      border: 1px solid #b9d8ca;
+      border-radius: 10px;
+      background: #fff;
+      color: #173d5c;
+      font: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 3px 10px rgba(18,54,80,.05);
+    }
+    .education-slide-card {
+      --slide-accent: #1672bd;
+      --slide-soft: #e5f2ff;
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      max-width: 900px;
+      min-height: 170px;
+      margin: 0 auto;
+      padding: 24px 28px;
+      border: 1px solid #d8e6ee;
+      border-left: 6px solid var(--slide-accent);
+      border-radius: 17px;
+      background: linear-gradient(110deg, #fff 0%, #fff 72%, var(--slide-soft) 100%);
+      box-shadow: 0 8px 22px rgba(18,54,80,.08);
+      cursor: pointer;
+      transition: border-color .2s ease, box-shadow .2s ease, transform .2s ease;
+      outline: none;
+    }
+    .education-slide-card:hover,
+    .education-slide-card:focus-visible {
+      box-shadow: 0 12px 28px rgba(18,54,80,.14);
+      transform: translateY(-2px);
+    }
+    .education-slide-card[data-category="Lingkungan"] { --slide-accent:#15966b; --slide-soft:#e2f7eb; }
+    .education-slide-card[data-category="Biorepositori"] { --slide-accent:#7651bd; --slide-soft:#f0eaff; }
+    .education-slide-card[data-category="Integritas"] { --slide-accent:#c88713; --slide-soft:#fff3d4; }
+    .education-slide-icon {
+      display: grid;
+      place-items: center;
+      flex: 0 0 76px;
+      width: 76px;
+      height: 76px;
+      border-radius: 19px;
+      background: var(--slide-soft);
+      font-size: 39px;
+    }
+    .education-slide-copy { min-width: 0; flex: 1; }
+    .education-slide-category {
+      display: block;
+      margin-bottom: 6px;
+      color: var(--slide-accent);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: .7px;
+    }
+    .education-slide-copy h3 {
+      margin-bottom: 6px;
+      color: #173d5c;
+      font-size: 20px;
+      line-height: 1.35;
+    }
+    .education-slide-copy p {
+      color: #52677b;
+      font-size: 14px;
+      line-height: 1.65;
+    }
+    .education-slide-footer {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 13px;
+      padding-top: 9px;
+      border-top: 1px solid #e7eef2;
+      color: #718294;
+      font-size: 11px;
+    }
+    .education-slide-card.is-paused { box-shadow: 0 0 0 3px var(--slide-soft), 0 10px 25px rgba(18,54,80,.12); }
+    @media (max-width: 600px) {
+      .education-section { padding-top: 34px; padding-bottom: 36px; }
+      .education-slide-controls { align-items: stretch; flex-direction: column; gap: 6px; }
+      .education-slide-controls select { width: 100%; }
+      .education-slide-card { align-items: flex-start; gap: 13px; padding: 18px 16px; }
+      .education-slide-icon { flex-basis: 54px; width: 54px; height: 54px; border-radius: 14px; font-size: 29px; }
+      .education-slide-copy h3 { font-size: 17px; }
+      .education-slide-copy p { font-size: 13px; }
+      .education-slide-footer { font-size: 10px; }
+    }
+
   </style>
 </head>
 
@@ -1010,10 +1128,10 @@
       <a href="#beranda">Beranda</a>
       <a href="#profil">Profil</a>
       <a href="#dashboard">Dashboard</a>
-      <a href="#edukasi">Pusat Edukasi</a>
       <a href="#berita">Berita &amp; Informasi</a>
       <a href="#aplikasi">Aplikasi</a>
       <a href="#laporan">Laporan</a>
+      <a href="#edukasi">Pusat Edukasi</a>
       <a href="#kontak">Kontak</a>
     </nav>
   </header>
@@ -1067,8 +1185,8 @@
             Pengelolaan Limbah dan Biorepositori
             BALAI LABKESMAS MAKASSAR mendukung
             pelaksanaan keselamatan dan kesehatan kerja,
-            Pengelolaan Lingkungan, serta
-            Pengelolaan Biorepositori.
+            pengelolaan limbah laboratorium, serta
+            pengelolaan biorepositori.
           </p>
           <br>
           <p>
@@ -1122,89 +1240,7 @@
     </section>
 
 
-    <section class="education-section" id="edukasi">
-      <div class="container">
-        <div class="section-title">
-          <h2>Pusat Edukasi dan Kampanye K3PLB</h2>
-          <p>Informasi edukatif untuk membangun budaya kerja aman, sehat, berintegritas, dan peduli lingkungan</p>
-        </div>
 
-        <p class="education-intro">
-          Kenali pesan-pesan penting dari tiga bidang layanan Instalasi K3PLB
-          serta penguatan budaya integritas di lingkungan kerja.
-        </p>
-
-        <div class="education-filters" role="group" aria-label="Filter materi edukasi">
-          <button type="button" class="education-filter active" data-filter="Semua" aria-pressed="true">Semua</button>
-          <button type="button" class="education-filter" data-filter="K3" aria-pressed="false">K3</button>
-          <button type="button" class="education-filter" data-filter="Lingkungan" aria-pressed="false">Lingkungan</button>
-          <button type="button" class="education-filter" data-filter="Biorepositori" aria-pressed="false">Biorepositori</button>
-          <button type="button" class="education-filter" data-filter="Integritas" aria-pressed="false">Integritas</button>
-        </div>
-
-        <div class="education-grid" id="educationGrid">
-          <article class="education-card" data-category="K3">
-            <div class="education-icon" aria-hidden="true">🦺</div>
-            <span class="education-tag">Keselamatan dan Kesehatan Kerja</span>
-            <h3>Gunakan APD sesuai risiko pekerjaan</h3>
-            <p>Pilih dan gunakan alat pelindung diri sesuai potensi bahaya, jenis pekerjaan, serta prosedur keselamatan yang berlaku.</p>
-          </article>
-
-          <article class="education-card" data-category="K3">
-            <div class="education-icon" aria-hidden="true">🧯</div>
-            <span class="education-tag">Keselamatan dan Kesehatan Kerja</span>
-            <h3>Kenali sarana tanggap darurat</h3>
-            <p>Pastikan jalur evakuasi, APAR, kotak P3K, eyewash, dan safety shower diketahui serta dapat diakses saat diperlukan.</p>
-          </article>
-
-          <article class="education-card" data-category="Lingkungan">
-            <div class="education-icon" aria-hidden="true">♻️</div>
-            <span class="education-tag">Pengelolaan Lingkungan</span>
-            <h3>Pilah dan kelola limbah dengan benar</h3>
-            <p>Lakukan pemilahan, pewadahan, pelabelan, dan penyimpanan limbah sesuai karakteristik serta ketentuan yang berlaku.</p>
-          </article>
-
-          <article class="education-card" data-category="Lingkungan">
-            <div class="education-icon" aria-hidden="true">🌱</div>
-            <span class="education-tag">Pengelolaan Lingkungan</span>
-            <h3>Jaga lingkungan laboratorium</h3>
-            <p>Bangun kebiasaan hemat sumber daya, menjaga kebersihan area kerja, dan melaporkan kondisi lingkungan yang tidak sesuai.</p>
-          </article>
-
-          <article class="education-card" data-category="Biorepositori">
-            <div class="education-icon" aria-hidden="true">🧬</div>
-            <span class="education-tag">Biorepositori</span>
-            <h3>Jaga mutu dan keamanan spesimen</h3>
-            <p>Pastikan identitas, pencatatan, kondisi penyimpanan, pemantauan suhu, dan ketertelusuran spesimen terpelihara.</p>
-          </article>
-
-          <article class="education-card" data-category="Biorepositori">
-            <div class="education-icon" aria-hidden="true">❄️</div>
-            <span class="education-tag">Biorepositori</span>
-            <h3>Pantau kondisi penyimpanan</h3>
-            <p>Lakukan pemantauan suhu dan kelembapan sesuai ketentuan penyimpanan serta segera tindak lanjuti penyimpangan.</p>
-          </article>
-
-          <article class="education-card" data-category="Integritas">
-            <div class="education-icon" aria-hidden="true">🤝</div>
-            <span class="education-tag">Budaya Integritas</span>
-            <h3>Tolak gratifikasi dan praktik korupsi</h3>
-            <p>Jalankan tugas secara jujur, transparan, bertanggung jawab, dan bebas dari konflik kepentingan.</p>
-          </article>
-
-          <article class="education-card" data-category="Integritas">
-            <div class="education-icon" aria-hidden="true">⭐</div>
-            <span class="education-tag">Budaya Kerja</span>
-            <h3>Bangun budaya kerja profesional</h3>
-            <p>Utamakan disiplin, kolaborasi, pelayanan yang bermutu, dan kepedulian terhadap keselamatan serta lingkungan.</p>
-          </article>
-        </div>
-
-        <div class="education-note">
-          <strong>Pesan K3PLB:</strong> Keselamatan adalah tanggung jawab bersama, lingkungan harus dijaga, dan setiap spesimen harus dikelola dengan penuh tanggung jawab.
-        </div>
-      </div>
-    </section>
 
     <section id="berita" class="news-section">
       <div class="container">
@@ -1365,6 +1401,42 @@
       </div>
     </section>
 
+    <section class="education-section" id="edukasi">
+      <div class="container">
+        <div class="section-title">
+          <h2>Pusat Edukasi dan Kampanye K3PLB</h2>
+          <p>Pesan singkat untuk membangun budaya kerja aman, sehat, berintegritas, dan peduli lingkungan</p>
+        </div>
+
+        <div class="education-slide-controls">
+          <label for="educationTheme">Pilih Tema Kampanye</label>
+          <select id="educationTheme" aria-label="Pilih tema kampanye edukasi">
+            <option value="Semua">Semua Tema</option>
+            <option value="K3">Keselamatan dan Kesehatan Kerja</option>
+            <option value="Lingkungan">Pengelolaan Lingkungan</option>
+            <option value="Biorepositori">Biorepositori</option>
+            <option value="Integritas">Integritas dan Budaya Kerja</option>
+          </select>
+        </div>
+
+        <div class="education-slide-card" id="educationSlideCard"
+             role="button" tabindex="0"
+             aria-label="Pesan kampanye. Klik untuk menghentikan sementara slideshow selama lima detik."
+             title="Klik untuk menghentikan sementara selama 5 detik">
+          <div class="education-slide-icon" id="educationSlideIcon" aria-hidden="true">🦺</div>
+          <div class="education-slide-copy">
+            <span class="education-slide-category" id="educationSlideCategory">KESELAMATAN DAN KESEHATAN KERJA</span>
+            <h3 id="educationSlideTitle">Gunakan APD sesuai risiko pekerjaan</h3>
+            <p id="educationSlideText">Pilih dan gunakan alat pelindung diri sesuai potensi bahaya, jenis pekerjaan, serta prosedur keselamatan yang berlaku.</p>
+            <div class="education-slide-footer">
+              <span id="educationSlideCounter">Pesan 1 dari 8</span>
+              <span id="educationSlideHint">Klik pesan untuk jeda 5 detik</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <section class="contact" id="kontak">
       <div class="container">
         <div class="section-title">
@@ -1416,30 +1488,130 @@
 
 
   <script>
-    // Filter kategori pada Pusat Edukasi dan Kampanye K3PLB
+    // Slideshow Pusat Edukasi dan Kampanye K3PLB.
+    // Klik kartu atau tekan Enter/Spasi untuk jeda 5 detik, lalu berjalan kembali.
     document.addEventListener('DOMContentLoaded', function () {
-      const filterButtons = document.querySelectorAll('.education-filter');
-      const educationCards = document.querySelectorAll('.education-card');
+      const messages = [
+        {
+          category: 'K3', label: 'KESELAMATAN DAN KESEHATAN KERJA', icon: '🦺',
+          title: 'Gunakan APD sesuai risiko pekerjaan',
+          text: 'Pilih dan gunakan alat pelindung diri sesuai potensi bahaya, jenis pekerjaan, serta prosedur keselamatan yang berlaku.'
+        },
+        {
+          category: 'K3', label: 'KESELAMATAN DAN KESEHATAN KERJA', icon: '🧯',
+          title: 'Kenali sarana tanggap darurat',
+          text: 'Pastikan jalur evakuasi, APAR, kotak P3K, eyewash, dan safety shower diketahui serta dapat diakses saat diperlukan.'
+        },
+        {
+          category: 'Lingkungan', label: 'PENGELOLAAN LINGKUNGAN', icon: '♻️',
+          title: 'Pilah dan kelola limbah dengan benar',
+          text: 'Lakukan pemilahan, pewadahan, pelabelan, dan penyimpanan limbah sesuai karakteristik serta ketentuan yang berlaku.'
+        },
+        {
+          category: 'Lingkungan', label: 'PENGELOLAAN LINGKUNGAN', icon: '🌱',
+          title: 'Jaga lingkungan laboratorium',
+          text: 'Bangun kebiasaan hemat sumber daya, menjaga kebersihan area kerja, dan melaporkan kondisi lingkungan yang tidak sesuai.'
+        },
+        {
+          category: 'Biorepositori', label: 'BIOREPOSITORI', icon: '🧬',
+          title: 'Jaga mutu dan keamanan spesimen',
+          text: 'Pastikan identitas, pencatatan, kondisi penyimpanan, pemantauan suhu, dan ketertelusuran spesimen terpelihara.'
+        },
+        {
+          category: 'Biorepositori', label: 'BIOREPOSITORI', icon: '❄️',
+          title: 'Pantau kondisi penyimpanan',
+          text: 'Lakukan pemantauan suhu dan kelembapan sesuai ketentuan penyimpanan serta segera tindak lanjuti penyimpangan.'
+        },
+        {
+          category: 'Integritas', label: 'BUDAYA INTEGRITAS', icon: '🤝',
+          title: 'Tolak gratifikasi dan praktik korupsi',
+          text: 'Jalankan tugas secara jujur, transparan, bertanggung jawab, dan bebas dari konflik kepentingan.'
+        },
+        {
+          category: 'Integritas', label: 'BUDAYA KERJA', icon: '⭐',
+          title: 'Bangun budaya kerja profesional',
+          text: 'Utamakan disiplin, kolaborasi, pelayanan yang bermutu, dan kepedulian terhadap keselamatan serta lingkungan.'
+        }
+      ];
 
-      filterButtons.forEach(function (button) {
-        button.addEventListener('click', function () {
-          const selected = button.dataset.filter;
+      const theme = document.getElementById('educationTheme');
+      const card = document.getElementById('educationSlideCard');
+      const icon = document.getElementById('educationSlideIcon');
+      const category = document.getElementById('educationSlideCategory');
+      const title = document.getElementById('educationSlideTitle');
+      const text = document.getElementById('educationSlideText');
+      const counter = document.getElementById('educationSlideCounter');
+      const hint = document.getElementById('educationSlideHint');
 
-          filterButtons.forEach(function (item) {
-            const active = item === button;
-            item.classList.toggle('active', active);
-            item.setAttribute('aria-pressed', active ? 'true' : 'false');
-          });
+      if (!theme || !card) return;
 
-          educationCards.forEach(function (card) {
-            card.hidden = selected !== 'Semua' && card.dataset.category !== selected;
-          });
-        });
+      let currentIndex = 0;
+      let visibleMessages = messages.slice();
+      let timer = null;
+      let resumeTimer = null;
+      let isPaused = false;
+
+      function showMessage() {
+        if (!visibleMessages.length) return;
+        const item = visibleMessages[currentIndex];
+        card.dataset.category = item.category;
+        icon.textContent = item.icon;
+        category.textContent = item.label;
+        title.textContent = item.title;
+        text.textContent = item.text;
+        counter.textContent = 'Pesan ' + (currentIndex + 1) + ' dari ' + visibleMessages.length;
+        hint.textContent = isPaused ? 'Jeda sementara — akan berjalan kembali' : 'Klik pesan untuk jeda 5 detik';
+      }
+
+      function stopTimers() {
+        if (timer) clearInterval(timer);
+        if (resumeTimer) clearTimeout(resumeTimer);
+        timer = null;
+        resumeTimer = null;
+      }
+
+      function startSlideshow() {
+        stopTimers();
+        isPaused = false;
+        card.classList.remove('is-paused');
+        showMessage();
+        timer = setInterval(function () {
+          currentIndex = (currentIndex + 1) % visibleMessages.length;
+          showMessage();
+        }, 5000);
+      }
+
+      function pauseForFiveSeconds() {
+        stopTimers();
+        isPaused = true;
+        card.classList.add('is-paused');
+        showMessage();
+        resumeTimer = setTimeout(startSlideshow, 5000);
+      }
+
+      function applyTheme() {
+        const selected = theme.value;
+        visibleMessages = selected === 'Semua'
+          ? messages.slice()
+          : messages.filter(item => item.category === selected);
+        currentIndex = 0;
+        startSlideshow();
+      }
+
+      theme.addEventListener('change', applyTheme);
+      card.addEventListener('click', pauseForFiveSeconds);
+      card.addEventListener('keydown', function (event) {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          pauseForFiveSeconds();
+        }
       });
+
+      applyTheme();
     });
   </script>
 
-  <script>
+<script>
     // URL WEB SERVICE WEBSITE K3PLB
     const URL_WEB_SERVICE_K3PLB = "https://script.google.com/macros/s/AKfycbwEmE-WmA6Mls08DdXHfL95R_9FyMJwm0sftsyFh1mM8Y4wML2rdbB7nwbRSz3GUjSswQ/exec";
 
