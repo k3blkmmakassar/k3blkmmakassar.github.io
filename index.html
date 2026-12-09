@@ -1350,7 +1350,7 @@
       pengelolaan spesimen Biorepositori.
     </p>
     <a class="status"
-       href="https://script.google.com/macros/s/AKfycbz-A1ySfSY3kqwpBxcDMttjAVLc78L6J-Y64dcqG3v6jdnBG2nveWtK2uAC5eXwQrPe/exec"
+       href="https://script.google.com/macros/s/AKfycbxhU3_erz-u8jCY7pK4kQu9-4V1W0cltCWwpLdg7RpkpE5VFtfngMQrWhrUV5cfVp15/exec"
        target="_blank"
        rel="noopener">
        Buka Aplikasi Biorepositori
@@ -1914,11 +1914,8 @@
         };
         wadah.appendChild(gambar);
 
-        const judul = document.createElement("div");
-        judul.className = "photo-slide-title";
-        judul.textContent = file.nama || "Dokumentasi Kegiatan";
-        judul.style.display = i === 0 ? "block" : "none";
-        wadah.appendChild(judul);
+        // Nama file asli tidak ditampilkan pada foto dokumentasi.
+        // Informasi nama file tetap tersedia di data arsip, tetapi tidak menjadi judul visual.
 
         const titik = document.createElement("button");
         titik.type = "button";
@@ -2208,8 +2205,11 @@
       const modal = document.getElementById("previewModal");
       const judul = document.getElementById("previewTitle");
       const badan = document.getElementById("previewBody");
-      judul.textContent = file.nama || "Pratinjau File";
       badan.innerHTML = "";
+      // Nama file hanya ditampilkan untuk dokumen PDF.
+      // Untuk semua foto/gambar, judul nama file disembunyikan agar tampilan bersih.
+      judul.textContent = tipe === "pdf" ? (file.nama || "Pratinjau PDF") : "";
+      judul.style.display = tipe === "pdf" ? "block" : "none";
 
       if (tipe === "pdf") {
         const frame = document.createElement("iframe");
