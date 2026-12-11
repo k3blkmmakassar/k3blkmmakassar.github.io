@@ -1698,6 +1698,13 @@
       return kelompok;
     }
 
+    // Helper judul kelompok galeri. Fungsi ini diperlukan oleh tampilkanGaleri().
+    function buatJudulKelompok(namaBidang) {
+      const judul = document.createElement("h4");
+      judul.textContent = namaBidang || "Dokumentasi Kegiatan";
+      return judul;
+    }
+
     function isFilePdf(file) {
       return (file.mimeType || "").toLowerCase() === "application/pdf" ||
         (file.nama || "").toLowerCase().endsWith(".pdf");
