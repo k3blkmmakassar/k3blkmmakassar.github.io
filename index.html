@@ -1247,17 +1247,17 @@
         <div class="dashboard-stats" aria-live="polite">
           <article class="dashboard-stat">
             <div class="dashboard-stat-top"><span>Arsip Laporan</span><span class="dashboard-stat-icon" aria-hidden="true">📄</span></div>
-            <strong id="statJumlahLaporan">Memuat...</strong>
+            <strong id="statJumlahLaporan">—</strong>
             <span>File laporan PDF</span>
           </article>
           <article class="dashboard-stat">
             <div class="dashboard-stat-top"><span>Dokumentasi</span><span class="dashboard-stat-icon" aria-hidden="true">📷</span></div>
-            <strong id="statJumlahFoto">Memuat...</strong>
+            <strong id="statJumlahFoto">—</strong>
             <span>Foto kegiatan</span>
           </article>
           <article class="dashboard-stat">
             <div class="dashboard-stat-top"><span>Berita Aktif</span><span class="dashboard-stat-icon" aria-hidden="true">📰</span></div>
-            <strong id="statJumlahBerita">Memuat...</strong>
+            <strong id="statJumlahBerita">—</strong>
             <span>Berita yang dipublikasikan</span>
           </article>
           <article class="dashboard-stat">
@@ -2268,9 +2268,10 @@
             titik.appendChild(dot);
           });
 
+          let sliderTerlihat = false;
           function mulaiSlideshow() {
             if (timerSlideshowBidang[nomorBidang]) clearInterval(timerSlideshowBidang[nomorBidang]);
-            if (daftarBidang.length > 1) {
+            if (daftarBidang.length > 1 && sliderTerlihat && !document.hidden) {
               timerSlideshowBidang[nomorBidang] = setInterval(() => pindahFoto(1), 5000);
             }
           }
@@ -2289,7 +2290,22 @@
           slider.append(tombolFoto, kontrol);
           galeri.appendChild(slider);
           tampilkanFotoAktif();
-          mulaiSlideshow();
+          if ("IntersectionObserver" in window) {
+            const observerSlider = new IntersectionObserver(function(entries) {
+              entries.forEach(function(entry) {
+                sliderTerlihat = entry.isIntersecting;
+                if (sliderTerlihat) mulaiSlideshow();
+                else if (timerSlideshowBidang[nomorBidang]) {
+                  clearInterval(timerSlideshowBidang[nomorBidang]);
+                  delete timerSlideshowBidang[nomorBidang];
+                }
+              });
+            }, { threshold: 0.1 });
+            observerSlider.observe(slider);
+          } else {
+            sliderTerlihat = true;
+            mulaiSlideshow();
+          }
         }
 
         bagian.appendChild(galeri);
@@ -2361,28 +2377,51 @@ document.addEventListener("keydown", function(event) {
   }
 });
 
-    // Memuat arsip melalui Web Service Google Apps Script (JSONP)
-    function muatArsipK3PLB() {
-      const callbackName = "callbackArsipK3PLB_" + Date.now() + "_" +
+    // Memuat setiap bagian secara terpisah agar halaman awal tidak menunggu
+    // seluruh isi Google Drive. Bagian dimuat saat mendekati area layar.
+    const statusMuatWebsiteK3PLB = {};
+
+    function perbaruiStatistikBagian(bagian, data) {
+      let id = "";
+      let jumlah = 0;
+      if (bagian === "laporan") {
+        id = "statJumlahLaporan";
+        jumlah = (data.laporan || []).filter(isFilePdf).length;
+      } else if (bagian === "dokumentasi") {
+        id = "statJumlahFoto";
+        jumlah = (data.dokumentasi || []).filter(isFotoDokumentasi).length;
+      } else if (bagian === "berita") {
+        id = "statJumlahBerita";
+        jumlah = hitungBeritaAktif(data.berita || []);
+      }
+      const elemen = id ? document.getElementById(id) : null;
+      if (elemen) elemen.textContent = Number(jumlah).toLocaleString("id-ID");
+    }
+
+    function muatBagianWebsiteK3PLB(bagian) {
+      if (statusMuatWebsiteK3PLB[bagian]) return;
+      statusMuatWebsiteK3PLB[bagian] = "loading";
+
+      const callbackName = "callbackK3PLB_" + bagian + "_" + Date.now() + "_" +
         Math.floor(Math.random() * 1000000);
       const script = document.createElement("script");
       let selesai = false;
-
       script.async = true;
+
+      const wadahPesan = {
+        laporan: ["daftarFolderLaporan", "Arsip laporan belum dapat dimuat. Silakan coba muat ulang halaman."],
+        dokumentasi: ["galeriDokumentasi", "Dokumentasi belum dapat dimuat. Silakan coba muat ulang halaman."],
+        berita: ["daftarBerita", "Berita belum dapat dimuat. Silakan coba muat ulang halaman."]
+      };
 
       const batasWaktu = setTimeout(function() {
         if (selesai) return;
         selesai = true;
         script.remove();
         delete window[callbackName];
-        ["statJumlahLaporan", "statJumlahFoto", "statJumlahBerita"].forEach(id => {
-          const elemen = document.getElementById(id);
-          if (elemen) elemen.textContent = "—";
-        });
-        tampilkanPesan("daftarLaporan", "Arsip belum dapat dimuat. Periksa koneksi atau deployment Web Service.", true);
-        tampilkanPesan("galeriDokumentasi", "Dokumentasi belum dapat dimuat. Silakan muat ulang halaman.", true);
-        tampilkanPesan("slideDokumentasi", "Foto dokumentasi belum dapat dimuat.", true);
-        tampilkanPesan("daftarBerita", "Berita belum dapat dimuat. Periksa koneksi Web Service.", true);
+        statusMuatWebsiteK3PLB[bagian] = "error";
+        const target = wadahPesan[bagian];
+        if (target) tampilkanPesan(target[0], target[1], true);
       }, 20000);
 
       window[callbackName] = function(data) {
@@ -2393,23 +2432,24 @@ document.addEventListener("keydown", function(event) {
         delete window[callbackName];
 
         if (!data || data.status !== "success") {
-          ["statJumlahLaporan", "statJumlahFoto", "statJumlahBerita"].forEach(id => {
-            const elemen = document.getElementById(id);
-            if (elemen) elemen.textContent = "—";
-          });
+          statusMuatWebsiteK3PLB[bagian] = "error";
+          const target = wadahPesan[bagian];
           const pesan = data && data.pesan ? data.pesan : "Respons Web Service tidak sesuai.";
-          tampilkanPesan("daftarLaporan", "Gagal memuat laporan: " + pesan, true);
-          tampilkanPesan("galeriDokumentasi", "Gagal memuat dokumentasi: " + pesan, true);
-          tampilkanPesan("slideDokumentasi", "Gagal memuat foto dokumentasi: " + pesan, true);
-          tampilkanPesan("daftarBerita", "Gagal memuat berita: " + pesan, true);
+          if (target) tampilkanPesan(target[0], "Gagal memuat data: " + pesan, true);
           return;
         }
 
-        perbaruiDashboard(data);
-        tampilkanDaftarLaporan(data.laporan || []);
-        tampilkanGaleri(data.dokumentasi || []);
-        tampilkanSlideDokumentasi(data.dokumentasi || []);
-        tampilkanBerita(data.berita || []);
+        statusMuatWebsiteK3PLB[bagian] = "loaded";
+        perbaruiStatistikBagian(bagian, data);
+
+        if (bagian === "laporan") {
+          tampilkanDaftarLaporan(data.laporan || []);
+        } else if (bagian === "dokumentasi") {
+          tampilkanGaleri(data.dokumentasi || []);
+          tampilkanSlideDokumentasi(data.dokumentasi || []);
+        } else if (bagian === "berita") {
+          tampilkanBerita(data.berita || []);
+        }
       };
 
       script.onerror = function() {
@@ -2417,21 +2457,45 @@ document.addEventListener("keydown", function(event) {
         selesai = true;
         clearTimeout(batasWaktu);
         delete window[callbackName];
-        ["statJumlahLaporan", "statJumlahFoto", "statJumlahBerita"].forEach(id => {
-          const elemen = document.getElementById(id);
-          if (elemen) elemen.textContent = "—";
-        });
-        tampilkanPesan("daftarLaporan", "Tidak dapat menghubungi Web Service. Periksa URL deployment.", true);
-        tampilkanPesan("galeriDokumentasi", "Tidak dapat menghubungi Web Service. Periksa URL deployment.", true);
-        tampilkanPesan("slideDokumentasi", "Tidak dapat menghubungi Web Service.", true);
-        tampilkanPesan("daftarBerita", "Tidak dapat menghubungi Web Service.", true);
+        statusMuatWebsiteK3PLB[bagian] = "error";
+        const target = wadahPesan[bagian];
+        if (target) tampilkanPesan(target[0], "Tidak dapat menghubungi Web Service. Periksa URL deployment.", true);
       };
 
-      script.src = URL_WEB_SERVICE_K3PLB + "?callback=" + callbackName + "&_=" + Date.now();
+      script.src = URL_WEB_SERVICE_K3PLB + "?bagian=" + encodeURIComponent(bagian) +
+        "&callback=" + callbackName + "&_=" + Date.now();
       document.body.appendChild(script);
     }
 
-    document.addEventListener("DOMContentLoaded", muatArsipK3PLB);
+    function mulaiPemuatanBertahapWebsiteK3PLB() {
+      const bagianArsip = document.getElementById("laporan");
+      const bagianBerita = document.getElementById("berita");
+
+      if (!("IntersectionObserver" in window)) {
+        muatBagianWebsiteK3PLB("laporan");
+        muatBagianWebsiteK3PLB("dokumentasi");
+        muatBagianWebsiteK3PLB("berita");
+        return;
+      }
+
+      const pengamat = new IntersectionObserver(function(entries) {
+        entries.forEach(function(entry) {
+          if (!entry.isIntersecting) return;
+          if (entry.target.id === "laporan") {
+            muatBagianWebsiteK3PLB("laporan");
+            muatBagianWebsiteK3PLB("dokumentasi");
+          } else if (entry.target.id === "berita") {
+            muatBagianWebsiteK3PLB("berita");
+          }
+          pengamat.unobserve(entry.target);
+        });
+      }, { root: null, rootMargin: "450px 0px", threshold: 0.01 });
+
+      if (bagianArsip) pengamat.observe(bagianArsip);
+      if (bagianBerita) pengamat.observe(bagianBerita);
+    }
+
+    document.addEventListener("DOMContentLoaded", mulaiPemuatanBertahapWebsiteK3PLB);
   </script>
 
 </body>
