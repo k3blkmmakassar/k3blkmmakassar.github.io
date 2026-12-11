@@ -1650,7 +1650,7 @@
 
 <script>
     // URL WEB SERVICE WEBSITE K3PLB
-    const URL_WEB_SERVICE_K3PLB = "https://script.google.com/macros/s/AKfycbwHz9Z7f_3stvy0mfIyWDQnHS7IXKmSuDFrYpjWzvoBEehis1PwSVfI-ZJ00EtlHt_bBA/exec";
+    const URL_WEB_SERVICE_K3PLB = "https://script.google.com/macros/s/AKfycbyVxRUL_p7W2yYpjb7cRhl2IVoXLtNKYm44XabxNwjmsZkcT7PAUXWCqshFqjLejyOzOA/exec";
 
     function formatTanggalFile(nilai) {
       if (!nilai) return "";
@@ -1948,8 +1948,9 @@
     let slideDokumentasiTerlihat = false;
 
     function urlFotoDokumentasi(file) {
+      // Gunakan thumbnail ringan untuk slideshow; foto besar hanya saat preview dibuka.
+      if (file.id) return "https://drive.google.com/thumbnail?id=" + encodeURIComponent(file.id) + "&sz=w480";
       if (file.thumbnailUrl) return file.thumbnailUrl;
-      if (file.id) return "https://drive.google.com/thumbnail?id=" + encodeURIComponent(file.id) + "&sz=w1200";
       return file.foto || file.url || "";
     }
 
@@ -2214,11 +2215,13 @@
       }
     }
 
-    // Slideshow terpisah untuk setiap bidang pada Dokumentasi Kegiatan.
+    // Galeri per bidang: gambar dimuat hanya saat slider mendekati layar.
     const timerSlideshowBidang = {};
+    const statusSliderBidang = {};
 
     function tampilkanGaleri(files) {
       const wadah = document.getElementById("galeriDokumentasi");
+      if (!wadah) return;
       wadah.innerHTML = "";
       Object.keys(timerSlideshowBidang).forEach(kunci => {
         clearInterval(timerSlideshowBidang[kunci]);
@@ -2248,6 +2251,7 @@
           galeri.appendChild(kosong);
         } else {
           let indeks = 0;
+          let sliderTerlihat = false;
           const slider = document.createElement("div");
           slider.className = "gallery-slider";
 
@@ -2258,7 +2262,10 @@
 
           const gambar = document.createElement("img");
           gambar.loading = "lazy";
+          gambar.decoding = "async";
           gambar.alt = "Dokumentasi kegiatan " + namaBidang;
+          gambar.width = 640;
+          gambar.height = 360;
           tombolFoto.appendChild(gambar);
 
           const kontrol = document.createElement("div");
@@ -2278,9 +2285,25 @@
           const penghitung = document.createElement("span");
           penghitung.className = "gallery-counter";
 
+          function hentikanSlideshow() {
+            if (timerSlideshowBidang[nomorBidang]) {
+              clearInterval(timerSlideshowBidang[nomorBidang]);
+              delete timerSlideshowBidang[nomorBidang];
+            }
+          }
+
           function tampilkanFotoAktif() {
             const file = daftarBidang[indeks];
-            gambar.src = file.thumbnailUrl || ("https://drive.google.com/thumbnail?id=" + encodeURIComponent(file.id) + "&sz=w900");
+            // Tidak meminta file gambar sampai slider terlihat oleh pengunjung.
+            if (sliderTerlihat) {
+              const url = file.id
+                ? "https://drive.google.com/thumbnail?id=" + encodeURIComponent(file.id) + "&sz=w480"
+                : (file.thumbnailUrl || file.foto || file.url || "");
+              if (gambar.dataset.loadedUrl !== url) {
+                gambar.dataset.loadedUrl = url;
+                gambar.src = url;
+              }
+            }
             gambar.alt = "Dokumentasi kegiatan " + namaBidang + " (" + (indeks + 1) + ")";
             gambar.onerror = function() {
               this.onerror = null;
@@ -2297,6 +2320,13 @@
             tampilkanFotoAktif();
           }
 
+          function mulaiSlideshow() {
+            hentikanSlideshow();
+            if (sliderTerlihat && !document.hidden && daftarBidang.length > 1) {
+              timerSlideshowBidang[nomorBidang] = setInterval(() => pindahFoto(1), 8000);
+            }
+          }
+
           daftarBidang.forEach((file, i) => {
             const dot = document.createElement("button");
             dot.type = "button";
@@ -2310,18 +2340,9 @@
             titik.appendChild(dot);
           });
 
-          function mulaiSlideshow() {
-            if (timerSlideshowBidang[nomorBidang]) clearInterval(timerSlideshowBidang[nomorBidang]);
-            if (daftarBidang.length > 1) {
-              timerSlideshowBidang[nomorBidang] = setInterval(() => pindahFoto(1), 5000);
-            }
-          }
-
           kiri.addEventListener("click", () => { pindahFoto(-1); mulaiSlideshow(); });
           kanan.addEventListener("click", () => { pindahFoto(1); mulaiSlideshow(); });
-          slider.addEventListener("mouseenter", () => {
-            if (timerSlideshowBidang[nomorBidang]) clearInterval(timerSlideshowBidang[nomorBidang]);
-          });
+          slider.addEventListener("mouseenter", hentikanSlideshow);
           slider.addEventListener("mouseleave", mulaiSlideshow);
 
           kiri.disabled = daftarBidang.length < 2;
@@ -2330,8 +2351,25 @@
           kontrol.append(kiri, titik, penghitung, kanan);
           slider.append(tombolFoto, kontrol);
           galeri.appendChild(slider);
-          tampilkanFotoAktif();
-          mulaiSlideshow();
+
+          if ("IntersectionObserver" in window) {
+            const pengamatGaleri = new IntersectionObserver(function(entries) {
+              entries.forEach(function(entry) {
+                sliderTerlihat = entry.isIntersecting;
+                if (sliderTerlihat) {
+                  tampilkanFotoAktif();
+                  mulaiSlideshow();
+                } else {
+                  hentikanSlideshow();
+                }
+              });
+            }, { root: null, rootMargin: "100px 0px", threshold: 0.01 });
+            pengamatGaleri.observe(slider);
+          } else {
+            sliderTerlihat = true;
+            tampilkanFotoAktif();
+            mulaiSlideshow();
+          }
         }
 
         bagian.appendChild(galeri);
@@ -2358,7 +2396,9 @@
       } else {
         const gambar = document.createElement("img");
         gambar.alt = file.nama || "Dokumentasi Kegiatan";
-        gambar.src = file.thumbnailUrl || ("https://drive.google.com/uc?export=view&id=" + encodeURIComponent(file.id));
+        gambar.src = file.id
+          ? "https://drive.google.com/thumbnail?id=" + encodeURIComponent(file.id) + "&sz=w1600"
+          : (file.thumbnailUrl || file.foto || file.url || "");
         badan.appendChild(gambar);
       }
 
