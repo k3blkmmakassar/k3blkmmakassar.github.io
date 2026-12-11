@@ -1958,11 +1958,11 @@
       const wadah = document.getElementById("slideDokumentasi");
       const indikator = document.getElementById("indikatorFoto");
       if (!wadah || !indikator || !daftarFotoSlide.length) return;
-      // Muat gambar hanya ketika menjadi slide aktif dan galeri mendekati layar.
+      // Muat foto aktif langsung. Hanya satu foto yang dimuat pada satu waktu.
       wadah.querySelectorAll(".photo-slide").forEach((gambar, i) => {
         const aktif = i === indeksFotoSlide;
         gambar.classList.toggle("active", aktif);
-        if (aktif && slideDokumentasiTerlihat && !gambar.getAttribute("src")) {
+        if (aktif && !gambar.getAttribute("src")) {
           gambar.src = gambar.dataset.src || "";
         }
       });
@@ -2053,22 +2053,8 @@
     });
     elemenSlideDokumentasi.addEventListener("mouseleave", mulaiTimerFotoSlide);
 
-    // Aktifkan unduhan foto dan slideshow hanya ketika galeri mendekati layar.
-    if ("IntersectionObserver" in window) {
-      const pengamatSlideDokumentasi = new IntersectionObserver(function(entries) {
-        slideDokumentasiTerlihat = entries.some(entry => entry.isIntersecting);
-        if (slideDokumentasiTerlihat) {
-          tampilkanSlideFoto();
-          mulaiTimerFotoSlide();
-        } else if (timerFotoSlide) {
-          clearInterval(timerFotoSlide);
-          timerFotoSlide = null;
-        }
-      }, { rootMargin: "120px" });
-      pengamatSlideDokumentasi.observe(elemenSlideDokumentasi);
-    } else {
-      slideDokumentasiTerlihat = true;
-    }
+    // Foto pertama langsung ditampilkan; tidak bergantung pada IntersectionObserver.
+    slideDokumentasiTerlihat = true;
 
     document.addEventListener("visibilitychange", function() {
       if (document.hidden && timerFotoSlide) {
@@ -2294,15 +2280,13 @@
 
           function tampilkanFotoAktif() {
             const file = daftarBidang[indeks];
-            // Tidak meminta file gambar sampai slider terlihat oleh pengunjung.
-            if (sliderTerlihat) {
-              const url = file.id
-                ? "https://drive.google.com/thumbnail?id=" + encodeURIComponent(file.id) + "&sz=w480"
-                : (file.thumbnailUrl || file.foto || file.url || "");
-              if (gambar.dataset.loadedUrl !== url) {
-                gambar.dataset.loadedUrl = url;
-                gambar.src = url;
-              }
+            // Muat thumbnail foto aktif secara langsung; foto lain menunggu giliran.
+            const url = file.id
+              ? "https://drive.google.com/thumbnail?id=" + encodeURIComponent(file.id) + "&sz=w640"
+              : (file.thumbnailUrl || file.foto || file.url || "");
+            if (gambar.dataset.loadedUrl !== url) {
+              gambar.dataset.loadedUrl = url;
+              gambar.src = url;
             }
             gambar.alt = "Dokumentasi kegiatan " + namaBidang + " (" + (indeks + 1) + ")";
             gambar.onerror = function() {
@@ -2352,24 +2336,10 @@
           slider.append(tombolFoto, kontrol);
           galeri.appendChild(slider);
 
-          if ("IntersectionObserver" in window) {
-            const pengamatGaleri = new IntersectionObserver(function(entries) {
-              entries.forEach(function(entry) {
-                sliderTerlihat = entry.isIntersecting;
-                if (sliderTerlihat) {
-                  tampilkanFotoAktif();
-                  mulaiSlideshow();
-                } else {
-                  hentikanSlideshow();
-                }
-              });
-            }, { root: null, rootMargin: "100px 0px", threshold: 0.01 });
-            pengamatGaleri.observe(slider);
-          } else {
-            sliderTerlihat = true;
-            tampilkanFotoAktif();
-            mulaiSlideshow();
-          }
+          // Tampilkan foto pertama langsung tanpa menunggu observer.
+          sliderTerlihat = true;
+          tampilkanFotoAktif();
+          mulaiSlideshow();
         }
 
         bagian.appendChild(galeri);
@@ -2536,6 +2506,9 @@ document.addEventListener("keydown", function(event) {
     function mulaiPemuatanBertahapWebsiteK3PLB() {
       const bagianArsip = document.getElementById("laporan");
       const bagianBerita = document.getElementById("berita");
+
+      // Khusus dokumentasi: ambil daftar foto segera agar galeri tidak tertahan.
+      muatBagianWebsiteK3PLB("dokumentasi");
 
       if (!("IntersectionObserver" in window)) {
         muatBagianWebsiteK3PLB("laporan");
