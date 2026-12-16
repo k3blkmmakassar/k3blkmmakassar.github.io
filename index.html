@@ -214,12 +214,14 @@
       display: inline-block;
       padding: 5px 22px;
       border-radius: 7px;
-      background: rgba(10, 126, 105, .92);
+      /* Latar belakang label dibuat transparan; teks tetap kontras. */
+      background: transparent;
+      border: 1px solid rgba(255,255,255,.78);
       color: #fff;
       font-size: clamp(13px, 1.7vw, 19px);
       font-weight: 800;
       letter-spacing: 1.5px;
-      text-shadow: 0 1px 2px rgba(0,0,0,.25);
+      text-shadow: 0 2px 5px rgba(0, 24, 48, .95), 0 0 3px #123c68;
     }
     #profil .profile-description {
       position: relative;
@@ -227,21 +229,23 @@
       width: min(88%, 1050px);
       margin: 22px auto 76px;
       padding: 20px 28px;
-      border: 1px solid rgba(255,255,255,.72);
+      /* Panel deskripsi juga transparan tanpa bidang putih pekat. */
+      border: 1px solid rgba(255,255,255,.38);
       border-radius: 18px;
-      background: rgba(255,255,255,.76);
-      -webkit-backdrop-filter: blur(7px);
-      backdrop-filter: blur(7px);
-      box-shadow: 0 8px 24px rgba(8, 35, 55, .13);
+      background: rgba(255,255,255,.22);
+      -webkit-backdrop-filter: blur(2px);
+      backdrop-filter: blur(2px);
+      box-shadow: 0 5px 18px rgba(8, 35, 55, .08);
       text-align: center;
-      color: #123c68;
+      color: #fff;
+      text-shadow: 0 1px 4px rgba(0, 24, 48, .95), 0 0 2px #123c68;
       font-size: clamp(14px, 1.45vw, 18px);
       line-height: 1.75;
     }
     #profil .profile-description p + p {
       margin-top: 13px;
       padding-top: 12px;
-      border-top: 1px solid rgba(21, 150, 107, .35);
+      border-top: 1px solid rgba(255,255,255,.42);
       font-weight: 700;
       font-style: italic;
     }
