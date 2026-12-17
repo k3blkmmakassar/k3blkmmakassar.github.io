@@ -90,9 +90,10 @@
       color: var(--green);
     }
 
+    /* Banner pembuka: poster diperkecil, tetap utuh dan tidak terpotong. */
     .hero {
       width: 100%;
-      height: clamp(360px, 38vw, 500px);
+      height: clamp(340px, 34vw, 440px);
       margin: 0;
       padding: 0;
       background: #f4f7f8;
@@ -114,7 +115,7 @@
 
     @media (max-width: 700px) {
       .hero {
-        height: clamp(300px, 76vw, 430px);
+        height: clamp(270px, 70vw, 360px);
       }
       .hero-opening-image {
         object-fit: contain;
