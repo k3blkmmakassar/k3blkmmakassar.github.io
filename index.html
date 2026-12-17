@@ -588,6 +588,65 @@
       .archive-filters { grid-template-columns: 1fr; }
     }
 
+
+    /* ARSIP DOKUMEN K3PLB */
+    #dokumen-k3plb { background:#f7fafc; }
+    .dokumen-k3-layout {
+      display:grid; grid-template-columns:minmax(220px,.72fr) minmax(0,1.5fr);
+      gap:20px; align-items:start;
+    }
+    .dokumen-k3-categories { display:grid; gap:10px; }
+    .dokumen-k3-category {
+      display:flex; align-items:center; gap:12px; width:100%; padding:15px;
+      border:1px solid #dbe5ee; border-left:5px solid var(--green);
+      border-radius:12px; background:#fff; color:var(--blue);
+      text-align:left; cursor:pointer; transition:.2s ease;
+    }
+    .dokumen-k3-category:hover,.dokumen-k3-category.active {
+      background:#eaf6f1; border-color:var(--green); transform:translateY(-1px);
+    }
+    .dokumen-k3-category-icon { font-size:25px; }
+    .dokumen-k3-category-text { min-width:0; flex:1; }
+    .dokumen-k3-category-text strong { display:block; font-size:14px; }
+    .dokumen-k3-category-text small { display:block; color:#64748b; font-size:11px; margin-top:2px; }
+    .dokumen-k3-panel {
+      min-width:0; padding:18px; border:1px solid #e2eaf1;
+      border-radius:14px; background:#fff;
+    }
+    .dokumen-k3-panel h3 { color:var(--blue); font-size:18px; margin-bottom:5px; }
+    .dokumen-k3-panel-desc { color:#64748b; font-size:12px; margin-bottom:12px; }
+    .dokumen-k3-search {
+      width:100%; padding:10px 12px; border:1px solid #cbd5e1;
+      border-radius:8px; font:inherit; font-size:13px; margin:8px 0 12px;
+    }
+    .dokumen-k3-list { display:grid; gap:9px; }
+    .dokumen-k3-item {
+      display:flex; align-items:center; gap:11px; padding:12px;
+      border:1px solid #e2e8f0; border-radius:10px; background:#f8fafc; min-width:0;
+    }
+    .dokumen-k3-file-icon { font-size:24px; flex:0 0 auto; }
+    .dokumen-k3-file-info { min-width:0; flex:1; }
+    .dokumen-k3-file-info strong {
+      display:block; color:var(--blue); font-size:13px; overflow-wrap:anywhere;
+    }
+    .dokumen-k3-file-info small { display:block; color:#64748b; font-size:11px; margin-top:3px; }
+    .dokumen-k3-actions { display:flex; gap:7px; flex-wrap:wrap; }
+    .dokumen-k3-actions a,.dokumen-k3-actions button {
+      border:0; border-radius:7px; padding:8px 10px; background:var(--blue2);
+      color:#fff; text-decoration:none; font-size:11px; font-weight:700; cursor:pointer;
+    }
+    .dokumen-k3-actions a:hover,.dokumen-k3-actions button:hover { background:var(--green); }
+    @media(max-width:760px) {
+      .dokumen-k3-layout { grid-template-columns:1fr; }
+      .dokumen-k3-categories { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    }
+    @media(max-width:480px) {
+      .dokumen-k3-categories { grid-template-columns:1fr; }
+      .dokumen-k3-panel { padding:13px; }
+      .dokumen-k3-item { align-items:flex-start; flex-wrap:wrap; }
+      .dokumen-k3-actions { width:100%; padding-left:35px; }
+    }
+
     .archive-group {
       margin-top: 20px;
       padding-top: 16px;
@@ -1308,6 +1367,7 @@
       <a href="#berita">Berita &amp; Informasi</a>
       <a href="#aplikasi">Aplikasi</a>
       <a href="#laporan">Laporan</a>
+      <a href="#dokumen-k3plb">Dokumen K3PLB</a>
       <a href="#edukasi">Pusat Edukasi</a>
       <a href="#kontak">Kontak</a>
     </nav>
@@ -1584,6 +1644,32 @@
       </div>
     </section>
 
+
+    <section id="dokumen-k3plb">
+      <div class="container">
+        <div class="section-title">
+          <h2>Dokumen K3PLB</h2>
+          <p>Arsip dokumen Instalasi K3PLB berdasarkan kategori SKP, KLINIS, JSA, dan ISO.</p>
+        </div>
+        <div class="dokumen-k3-layout">
+          <div id="daftarKategoriDokumenK3" class="dokumen-k3-categories" aria-label="Kategori dokumen K3PLB">
+            <div class="load-message">Memuat kategori dokumen...</div>
+          </div>
+          <div class="dokumen-k3-panel">
+            <h3 id="judulKategoriDokumenK3">Pilih kategori dokumen</h3>
+            <p id="keteranganKategoriDokumenK3" class="dokumen-k3-panel-desc">
+              Pilih SKP, KLINIS, JSA, atau ISO untuk melihat dokumen.
+            </p>
+            <input id="cariDokumenK3" class="dokumen-k3-search" type="search"
+                   placeholder="Cari nama dokumen..." aria-label="Cari nama dokumen" hidden>
+            <div id="daftarFileDokumenK3" class="dokumen-k3-list" aria-live="polite">
+              <div class="archive-empty">Dokumen akan ditampilkan setelah kategori dipilih.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <section class="education-section" id="edukasi">
       <div class="container">
         <div class="section-title">
@@ -1795,6 +1881,146 @@
   </script>
 
 <script>
+
+    // ARSIP DOKUMEN K3PLB: data dibaca dari folder Drive khusus.
+    const URUTAN_KATEGORI_DOKUMEN_K3 = ["SKP", "KLINIS", "JSA", "ISO"];
+    let seluruhDokumenK3 = [];
+    let kategoriDokumenK3Aktif = "";
+
+    function namaKategoriDokumenK3(file) {
+      const bagian = String(file.folderPath || "").split("/").map(x => x.trim()).filter(Boolean);
+      const index = bagian.findIndex(x => x.toUpperCase() === "DOKUMEN K3");
+      if (index >= 0 && bagian[index + 1]) return bagian[index + 1].toUpperCase();
+      return String(file.bidang || "Lainnya").trim().toUpperCase();
+    }
+
+    function formatUkuranDokumenK3(bytes) {
+      const n = Number(bytes || 0);
+      if (!n) return "";
+      if (n < 1024 * 1024) return Math.max(1, Math.round(n / 1024)) + " KB";
+      return (n / (1024 * 1024)).toFixed(1) + " MB";
+    }
+
+    function tampilkanKategoriDokumenK3() {
+      const wadah = document.getElementById("daftarKategoriDokumenK3");
+      if (!wadah) return;
+      wadah.innerHTML = "";
+
+      URUTAN_KATEGORI_DOKUMEN_K3.forEach(function(nama) {
+        const jumlah = seluruhDokumenK3.filter(file => namaKategoriDokumenK3(file) === nama).length;
+        const tombol = document.createElement("button");
+        tombol.type = "button";
+        tombol.className = "dokumen-k3-category" + (kategoriDokumenK3Aktif === nama ? " active" : "");
+
+        const ikon = document.createElement("span");
+        ikon.className = "dokumen-k3-category-icon";
+        ikon.textContent = "📁";
+
+        const teks = document.createElement("span");
+        teks.className = "dokumen-k3-category-text";
+        const judul = document.createElement("strong");
+        judul.textContent = nama;
+        const info = document.createElement("small");
+        info.textContent = jumlah.toLocaleString("id-ID") + " dokumen";
+        teks.append(judul, info);
+        tombol.append(ikon, teks);
+
+        tombol.addEventListener("click", function() {
+          kategoriDokumenK3Aktif = nama;
+          tampilkanKategoriDokumenK3();
+          tampilkanFileDokumenK3();
+        });
+        wadah.appendChild(tombol);
+      });
+    }
+
+    function tampilkanFileDokumenK3() {
+      const judul = document.getElementById("judulKategoriDokumenK3");
+      const keterangan = document.getElementById("keteranganKategoriDokumenK3");
+      const pencarian = document.getElementById("cariDokumenK3");
+      const wadah = document.getElementById("daftarFileDokumenK3");
+      if (!wadah) return;
+
+      if (!kategoriDokumenK3Aktif) {
+        judul.textContent = "Pilih kategori dokumen";
+        keterangan.textContent = "Pilih SKP, KLINIS, JSA, atau ISO untuk melihat dokumen.";
+        pencarian.hidden = true;
+        wadah.innerHTML = '<div class="archive-empty">Dokumen akan ditampilkan setelah kategori dipilih.</div>';
+        return;
+      }
+
+      judul.textContent = kategoriDokumenK3Aktif;
+      keterangan.textContent = "Daftar dokumen dalam kategori " + kategoriDokumenK3Aktif + ".";
+      pencarian.hidden = false;
+
+      const kata = String(pencarian.value || "").trim().toLowerCase();
+      const files = seluruhDokumenK3.filter(function(file) {
+        return namaKategoriDokumenK3(file) === kategoriDokumenK3Aktif &&
+          (!kata || String(file.nama || "").toLowerCase().includes(kata));
+      }).sort((a, b) => String(a.nama || "").localeCompare(String(b.nama || ""), "id"));
+
+      wadah.innerHTML = "";
+      if (!files.length) {
+        const kosong = document.createElement("div");
+        kosong.className = "archive-empty";
+        kosong.textContent = kata ? "Dokumen yang dicari tidak ditemukan." : "Belum ada dokumen pada kategori ini.";
+        wadah.appendChild(kosong);
+        return;
+      }
+
+      files.forEach(function(file) {
+        const item = document.createElement("div");
+        item.className = "dokumen-k3-item";
+
+        const pdf = (file.mimeType || "").toLowerCase() === "application/pdf" ||
+          String(file.nama || "").toLowerCase().endsWith(".pdf");
+
+        const ikon = document.createElement("span");
+        ikon.className = "dokumen-k3-file-icon";
+        ikon.textContent = pdf ? "📕" : "📄";
+
+        const info = document.createElement("div");
+        info.className = "dokumen-k3-file-info";
+        const nama = document.createElement("strong");
+        nama.textContent = file.nama || "Dokumen tanpa nama";
+        const detail = document.createElement("small");
+        detail.textContent = [formatTanggalFile(file.tanggal), file.mimeType || ""].filter(Boolean).join(" • ");
+        info.append(nama, detail);
+
+        const aksi = document.createElement("div");
+        aksi.className = "dokumen-k3-actions";
+        if (pdf) {
+          const lihat = document.createElement("button");
+          lihat.type = "button";
+          lihat.textContent = "Lihat PDF";
+          lihat.addEventListener("click", function() { bukaPreview(file, "pdf"); });
+          aksi.appendChild(lihat);
+        }
+
+        const buka = document.createElement("a");
+        buka.href = file.url || ("https://drive.google.com/file/d/" + encodeURIComponent(file.id) + "/view");
+        buka.target = "_blank";
+        buka.rel = "noopener noreferrer";
+        buka.textContent = "Buka / Unduh";
+        aksi.appendChild(buka);
+
+        item.append(ikon, info, aksi);
+        wadah.appendChild(item);
+      });
+    }
+
+    function tampilkanDokumenK3(files) {
+      seluruhDokumenK3 = (files || []).filter(file => file && file.id);
+      kategoriDokumenK3Aktif = "";
+      const pencarian = document.getElementById("cariDokumenK3");
+      if (pencarian) {
+        pencarian.value = "";
+        pencarian.oninput = tampilkanFileDokumenK3;
+      }
+      tampilkanKategoriDokumenK3();
+      tampilkanFileDokumenK3();
+    }
+
     // URL WEB SERVICE WEBSITE K3PLB
     const URL_WEB_SERVICE_K3PLB = "https://script.google.com/macros/s/AKfycbyVxRUL_p7W2yYpjb7cRhl2IVoXLtNKYm44XabxNwjmsZkcT7PAUXWCqshFqjLejyOzOA/exec";
 
@@ -2726,7 +2952,8 @@ document.addEventListener("keydown", function(event) {
       const wadahPesan = {
         laporan: ["daftarFolderLaporan", "Arsip laporan belum dapat dimuat. Silakan coba muat ulang halaman."],
         dokumentasi: ["galeriDokumentasi", "Dokumentasi belum dapat dimuat. Silakan coba muat ulang halaman."],
-        berita: ["daftarBerita", "Berita belum dapat dimuat. Silakan coba muat ulang halaman."]
+        berita: ["daftarBerita", "Berita belum dapat dimuat. Silakan coba muat ulang halaman."],
+        dokumen: ["daftarKategoriDokumenK3", "Dokumen K3PLB belum dapat dimuat. Silakan coba muat ulang halaman."]
       };
 
       const batasWaktu = setTimeout(function() {
@@ -2765,6 +2992,8 @@ document.addEventListener("keydown", function(event) {
           tampilkanSlideshowProfil(data.dokumentasi || []);
         } else if (bagian === "berita") {
           tampilkanBerita(data.berita || []);
+        } else if (bagian === "dokumen") {
+          tampilkanDokumenK3(data.dokumenK3 || []);
         }
       };
 
@@ -2786,6 +3015,7 @@ document.addEventListener("keydown", function(event) {
     function mulaiPemuatanBertahapWebsiteK3PLB() {
       const bagianArsip = document.getElementById("laporan");
       const bagianBerita = document.getElementById("berita");
+      const bagianDokumen = document.getElementById("dokumen-k3plb");
 
       // Khusus dokumentasi: ambil daftar foto segera agar galeri tidak tertahan.
       muatBagianWebsiteK3PLB("dokumentasi");
@@ -2794,6 +3024,7 @@ document.addEventListener("keydown", function(event) {
         muatBagianWebsiteK3PLB("laporan");
         muatBagianWebsiteK3PLB("dokumentasi");
         muatBagianWebsiteK3PLB("berita");
+        muatBagianWebsiteK3PLB("dokumen");
         return;
       }
 
@@ -2806,6 +3037,8 @@ document.addEventListener("keydown", function(event) {
             // Galeri utama berada di bagian berita; jangan menunggu bagian arsip.
             muatBagianWebsiteK3PLB("dokumentasi");
             muatBagianWebsiteK3PLB("berita");
+          } else if (entry.target.id === "dokumen-k3plb") {
+            muatBagianWebsiteK3PLB("dokumen");
           }
           pengamat.unobserve(entry.target);
         });
@@ -2813,6 +3046,7 @@ document.addEventListener("keydown", function(event) {
 
       if (bagianArsip) pengamat.observe(bagianArsip);
       if (bagianBerita) pengamat.observe(bagianBerita);
+      if (bagianDokumen) pengamat.observe(bagianDokumen);
     }
 
     document.addEventListener("DOMContentLoaded", mulaiPemuatanBertahapWebsiteK3PLB);
