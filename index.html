@@ -92,7 +92,7 @@
 
     .hero {
       width: 100%;
-      height: clamp(300px, 42vw, 520px);
+      height: clamp(360px, 38vw, 500px);
       margin: 0;
       padding: 0;
       background: #f4f7f8;
@@ -108,16 +108,17 @@
       width: 100%;
       height: 100%;
       max-width: 100%;
-      object-fit: cover;
-      object-position: center 43%;
+      object-fit: contain;
+      object-position: center center;
     }
 
     @media (max-width: 700px) {
       .hero {
-        height: clamp(280px, 72vw, 420px);
+        height: clamp(300px, 76vw, 430px);
       }
       .hero-opening-image {
-        object-position: center 43%;
+        object-fit: contain;
+        object-position: center center;
       }
     }
 
@@ -1367,7 +1368,6 @@
       <a href="#berita">Berita &amp; Informasi</a>
       <a href="#aplikasi">Aplikasi</a>
       <a href="#laporan">Laporan</a>
-      <a href="#dokumen-k3plb">Dokumen K3PLB</a>
       <a href="#edukasi">Pusat Edukasi</a>
       <a href="#kontak">Kontak</a>
     </nav>
@@ -1629,6 +1629,20 @@
               <div id="jumlahLaporan" class="archive-count" aria-live="polite">Menyiapkan arsip laporan...</div>
               <div id="daftarLaporan" class="file-list"></div>
             </div>
+            <div id="isiDokumenK3PLB" hidden>
+              <button type="button" id="kembaliDaftarFolderDokumenK3" class="archive-back-button">← Kembali ke Daftar Folder</button>
+              <h4 class="archive-current-title">Dokumen K3PLB</h4>
+              <p class="archive-folder-note">Pilih kategori SKP, KLINIS, JSA, atau ISO untuk melihat dokumen.</p>
+              <div class="dokumen-k3-layout" style="margin-top:14px;">
+                <div id="daftarKategoriDokumenK3" class="dokumen-k3-categories" aria-label="Kategori dokumen K3PLB"></div>
+                <div class="dokumen-k3-panel">
+                  <h3 id="judulKategoriDokumenK3">Pilih kategori dokumen</h3>
+                  <p id="keteranganKategoriDokumenK3" class="dokumen-k3-panel-desc">Pilih kategori untuk melihat dokumen.</p>
+                  <input id="cariDokumenK3" class="dokumen-k3-search" type="search" placeholder="Cari nama dokumen..." aria-label="Cari nama dokumen" hidden>
+                  <div id="daftarFileDokumenK3" class="dokumen-k3-list" aria-live="polite"><div class="archive-empty">Dokumen akan ditampilkan setelah kategori dipilih.</div></div>
+                </div>
+              </div>
+            </div>
           </div>
 
           <div class="card drive-card">
@@ -1644,31 +1658,6 @@
       </div>
     </section>
 
-
-    <section id="dokumen-k3plb">
-      <div class="container">
-        <div class="section-title">
-          <h2>Dokumen K3PLB</h2>
-          <p>Arsip dokumen Instalasi K3PLB berdasarkan kategori SKP, KLINIS, JSA, dan ISO.</p>
-        </div>
-        <div class="dokumen-k3-layout">
-          <div id="daftarKategoriDokumenK3" class="dokumen-k3-categories" aria-label="Kategori dokumen K3PLB">
-            <div class="load-message">Memuat kategori dokumen...</div>
-          </div>
-          <div class="dokumen-k3-panel">
-            <h3 id="judulKategoriDokumenK3">Pilih kategori dokumen</h3>
-            <p id="keteranganKategoriDokumenK3" class="dokumen-k3-panel-desc">
-              Pilih SKP, KLINIS, JSA, atau ISO untuk melihat dokumen.
-            </p>
-            <input id="cariDokumenK3" class="dokumen-k3-search" type="search"
-                   placeholder="Cari nama dokumen..." aria-label="Cari nama dokumen" hidden>
-            <div id="daftarFileDokumenK3" class="dokumen-k3-list" aria-live="polite">
-              <div class="archive-empty">Dokumen akan ditampilkan setelah kategori dipilih.</div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
 
     <section class="education-section" id="edukasi">
       <div class="container">
@@ -2019,6 +2008,7 @@
       }
       tampilkanKategoriDokumenK3();
       tampilkanFileDokumenK3();
+      tampilkanFolderLaporan();
     }
 
     // URL WEB SERVICE WEBSITE K3PLB
@@ -2158,11 +2148,26 @@
       return tombol;
     }
 
+    function bukaArsipDokumenK3PLB() {
+      document.getElementById("daftarFolderLaporan").hidden = true;
+      document.getElementById("isiFolderLaporan").hidden = true;
+      document.getElementById("isiDokumenK3PLB").hidden = false;
+      tampilkanKategoriDokumenK3();
+      tampilkanFileDokumenK3();
+    }
+
+    document.getElementById("kembaliDaftarFolderDokumenK3").addEventListener("click", function() {
+      document.getElementById("isiDokumenK3PLB").hidden = true;
+      tampilkanFolderLaporan();
+    });
+
     function tampilkanFolderLaporan() {
       const wadah = document.getElementById("daftarFolderLaporan");
       const isi = document.getElementById("isiFolderLaporan");
+      const isiDokumen = document.getElementById("isiDokumenK3PLB");
       wadah.hidden = false;
       isi.hidden = true;
+      isiDokumen.hidden = true;
       bidangLaporanAktif = "";
       jalurFolderAktif = [];
 
@@ -2180,6 +2185,11 @@
         const files = arsipLaporanAsli.filter(file => namaBidangFile(file) === namaBidang);
         wadah.appendChild(buatKartuFolder(namaBidang, files.length, () => bukaFolderLaporan(namaBidang)));
       });
+
+      const kartuDokumen = buatKartuFolder("Dokumen K3PLB", seluruhDokumenK3.length, bukaArsipDokumenK3PLB);
+      kartuDokumen.querySelector(".archive-folder-text small").textContent =
+        seluruhDokumenK3.length.toLocaleString("id-ID") + " dokumen";
+      wadah.appendChild(kartuDokumen);
     }
 
     function bukaFolderLaporan(namaBidang) {
@@ -3015,16 +3025,14 @@ document.addEventListener("keydown", function(event) {
     function mulaiPemuatanBertahapWebsiteK3PLB() {
       const bagianArsip = document.getElementById("laporan");
       const bagianBerita = document.getElementById("berita");
-      const bagianDokumen = document.getElementById("dokumen-k3plb");
-
       // Khusus dokumentasi: ambil daftar foto segera agar galeri tidak tertahan.
       muatBagianWebsiteK3PLB("dokumentasi");
 
       if (!("IntersectionObserver" in window)) {
         muatBagianWebsiteK3PLB("laporan");
+        muatBagianWebsiteK3PLB("dokumen");
         muatBagianWebsiteK3PLB("dokumentasi");
         muatBagianWebsiteK3PLB("berita");
-        muatBagianWebsiteK3PLB("dokumen");
         return;
       }
 
@@ -3033,12 +3041,11 @@ document.addEventListener("keydown", function(event) {
           if (!entry.isIntersecting) return;
           if (entry.target.id === "laporan") {
             muatBagianWebsiteK3PLB("laporan");
+            muatBagianWebsiteK3PLB("dokumen");
           } else if (entry.target.id === "berita") {
             // Galeri utama berada di bagian berita; jangan menunggu bagian arsip.
             muatBagianWebsiteK3PLB("dokumentasi");
             muatBagianWebsiteK3PLB("berita");
-          } else if (entry.target.id === "dokumen-k3plb") {
-            muatBagianWebsiteK3PLB("dokumen");
           }
           pengamat.unobserve(entry.target);
         });
@@ -3046,7 +3053,6 @@ document.addEventListener("keydown", function(event) {
 
       if (bagianArsip) pengamat.observe(bagianArsip);
       if (bagianBerita) pengamat.observe(bagianBerita);
-      if (bagianDokumen) pengamat.observe(bagianDokumen);
     }
 
     document.addEventListener("DOMContentLoaded", mulaiPemuatanBertahapWebsiteK3PLB);
