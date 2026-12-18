@@ -93,7 +93,7 @@
     /* Banner pembuka: poster diperkecil, tetap utuh dan tidak terpotong. */
     .hero {
       width: 100%;
-      height: clamp(380px, 38vw, 500px);
+      height: clamp(340px, 34vw, 440px);
       margin: 0;
       padding: 0;
       background: #f4f7f8;
@@ -594,10 +594,16 @@
     /* ARSIP DOKUMEN K3PLB */
     #dokumen-k3plb { background:#f7fafc; }
     .dokumen-k3-layout {
-      display:grid; grid-template-columns:minmax(220px,.72fr) minmax(0,1.5fr);
-      gap:20px; align-items:start;
+      display:block;
+      width:100%;
     }
-    .dokumen-k3-categories { display:grid; gap:10px; }
+    .dokumen-k3-categories {
+      display:grid;
+      grid-template-columns:repeat(4,minmax(0,1fr));
+      gap:10px;
+      margin-bottom:16px;
+    }
+    .dokumen-k3-panel { width:100%; }
     .dokumen-k3-category {
       display:flex; align-items:center; gap:12px; width:100%; padding:15px;
       border:1px solid #dbe5ee; border-left:5px solid var(--green);
@@ -639,7 +645,6 @@
     }
     .dokumen-k3-actions a:hover,.dokumen-k3-actions button:hover { background:var(--green); }
     @media(max-width:760px) {
-      .dokumen-k3-layout { grid-template-columns:1fr; }
       .dokumen-k3-categories { grid-template-columns:repeat(2,minmax(0,1fr)); }
     }
     @media(max-width:480px) {
@@ -1428,7 +1433,7 @@
               Website ini dikembangkan sebagai sarana
               informasi, dokumentasi, dan penyajian
               laporan kegiatan instalasi.
-              </p>
+            </p>
             <p>
               BEKERJA DENGAN GIAT, PULANG DENGAN SELAMAT
             </p>
