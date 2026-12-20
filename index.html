@@ -555,6 +555,27 @@
       border-color: var(--green);
       transform: translateY(-2px);
     }
+    .archive-accordion-item { min-width:0; }
+    .archive-accordion-item > #isiFolderLaporan {
+      margin: 0 0 8px;
+      padding: 14px 16px 16px;
+      border: 1px solid #dbe5ee;
+      border-top: 0;
+      border-radius: 0 0 12px 12px;
+      background: #fff;
+      box-shadow: 0 5px 14px rgba(18,54,80,.06);
+    }
+    .archive-accordion-item > .archive-folder-card[aria-expanded="true"] {
+      border-bottom-left-radius: 0;
+      border-bottom-right-radius: 0;
+      background: #eef7f5;
+      border-color: var(--green);
+      transform: none;
+    }
+    .archive-accordion-item > .archive-folder-card[aria-expanded="true"] .archive-folder-arrow {
+      transform: rotate(90deg);
+    }
+    .archive-folder-arrow { transition: transform .2s ease; }
     .archive-folder-icon { font-size: 30px; flex: 0 0 auto; }
     .archive-folder-text { min-width: 0; flex: 1; }
     .archive-folder-text strong { display: block; font-size: 15px; }
@@ -2169,10 +2190,25 @@
       tampilkanFolderLaporan();
     });
 
+    function buatItemFolderLaporan(namaBidang, jumlah) {
+      const item = document.createElement("div");
+      item.className = "archive-accordion-item";
+
+      const kartu = buatKartuFolder(namaBidang, jumlah, () => bukaFolderLaporan(namaBidang, item));
+      kartu.setAttribute("aria-expanded", "false");
+      item.appendChild(kartu);
+      return item;
+    }
+
     function tampilkanFolderLaporan() {
       const wadah = document.getElementById("daftarFolderLaporan");
       const isi = document.getElementById("isiFolderLaporan");
       const isiDokumen = document.getElementById("isiDokumenK3PLB");
+
+      // Kembalikan panel ke posisi asal sebelum daftar folder dirender ulang.
+      if (isi.parentElement && isi.parentElement.classList.contains("archive-accordion-item")) {
+        wadah.parentNode.insertBefore(isi, wadah.nextSibling);
+      }
       wadah.hidden = false;
       isi.hidden = true;
       isiDokumen.hidden = true;
@@ -2182,7 +2218,7 @@
       wadah.innerHTML = "";
       URUTAN_BIDANG.forEach(namaBidang => {
         const files = arsipLaporanAsli.filter(file => namaBidangFile(file) === namaBidang);
-        wadah.appendChild(buatKartuFolder(namaBidang, files.length, () => bukaFolderLaporan(namaBidang)));
+        wadah.appendChild(buatItemFolderLaporan(namaBidang, files.length));
       });
 
       // Bidang tambahan tetap terlihat agar arsip lama tidak hilang dari website.
@@ -2191,7 +2227,7 @@
         .sort((a, b) => a.localeCompare(b, "id"));
       bidangTambahan.forEach(namaBidang => {
         const files = arsipLaporanAsli.filter(file => namaBidangFile(file) === namaBidang);
-        wadah.appendChild(buatKartuFolder(namaBidang, files.length, () => bukaFolderLaporan(namaBidang)));
+        wadah.appendChild(buatItemFolderLaporan(namaBidang, files.length));
       });
 
       const kartuDokumen = buatKartuFolder("Dokumen K3PLB", seluruhDokumenK3.length, bukaArsipDokumenK3PLB);
@@ -2200,11 +2236,29 @@
       wadah.appendChild(kartuDokumen);
     }
 
-    function bukaFolderLaporan(namaBidang) {
+    function bukaFolderLaporan(namaBidang, itemFolder) {
+      const isi = document.getElementById("isiFolderLaporan");
+      const itemAktif = isi.parentElement && isi.parentElement.classList.contains("archive-accordion-item")
+        ? isi.parentElement
+        : null;
+
+      // Klik folder yang sedang terbuka akan menutupnya.
+      if (bidangLaporanAktif === namaBidang && !isi.hidden && itemAktif === itemFolder) {
+        tampilkanFolderLaporan();
+        return;
+      }
+
+      // Tutup panel sebelumnya dan buka panel tepat di bawah folder yang dipilih.
+      if (itemAktif) {
+        document.getElementById("daftarFolderLaporan").parentNode.insertBefore(isi, document.getElementById("daftarFolderLaporan").nextSibling);
+        itemAktif.querySelector(".archive-folder-card")?.setAttribute("aria-expanded", "false");
+      }
       bidangLaporanAktif = namaBidang;
       jalurFolderAktif = [];
-      document.getElementById("daftarFolderLaporan").hidden = true;
-      document.getElementById("isiFolderLaporan").hidden = false;
+      document.getElementById("daftarFolderLaporan").hidden = false;
+      isi.hidden = false;
+      itemFolder.appendChild(isi);
+      itemFolder.querySelector(".archive-folder-card")?.setAttribute("aria-expanded", "true");
       document.getElementById("cariLaporan").value = "";
       document.getElementById("filterTahunLaporan").value = "";
       renderFilterLaporan();
