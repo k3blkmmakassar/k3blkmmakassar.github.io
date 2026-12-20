@@ -3118,6 +3118,24 @@ document.addEventListener("keydown", function(event) {
     }
 
     document.addEventListener("DOMContentLoaded", mulaiPemuatanBertahapWebsiteK3PLB);
+
+    // Saat website dibuka atau dimuat ulang, mulai dari bagian paling atas.
+    // Navigasi menu di dalam website tetap dapat menuju bagian yang dipilih.
+    if ("scrollRestoration" in history) {
+      history.scrollRestoration = "manual";
+    }
+
+    window.addEventListener("pageshow", function() {
+      // Hapus penanda bagian lama agar browser tidak membuka posisi scroll sebelumnya.
+      if (window.location.hash) {
+        history.replaceState(
+          null,
+          document.title,
+          window.location.pathname + window.location.search
+        );
+      }
+      window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+    });
   </script>
 
 </body>
